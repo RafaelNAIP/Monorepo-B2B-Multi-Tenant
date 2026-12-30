@@ -38,7 +38,6 @@ export default async function ThemeEditorPage({ params }: ThemePageProps) {
       </div>
 
       <ThemeEditorForm
-        tenantId={tenant.id}
         currentName={tenant.name}
         currentTheme={tenant.theme}
       />

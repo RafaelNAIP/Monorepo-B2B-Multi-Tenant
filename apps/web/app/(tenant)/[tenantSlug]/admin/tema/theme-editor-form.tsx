@@ -1,22 +1,34 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import {
+  startTransition,
+  useActionState,
+  useState,
+  type FormEvent,
+} from "react";
 
 import { Button, Input, Label } from "@empresa/ui";
 
 import type { TenantTheme } from "@/lib/tenants/types";
 import { updateThemeAction } from "@/lib/tenants/actions";
 import { INITIAL_ACTION_STATE } from "@/lib/shared/action-state";
-import { readableTextOn } from "@/lib/shared/contrast";
+import {
+  BUBBLE_STYLES,
+  CHAT_BACKGROUNDS,
+  TENANT_FONTS,
+  THEME_DEFAULTS,
+  type TenantFont,
+} from "@/lib/tenants/theme-options";
+
+import { OptionGroup } from "./option-group";
+import { ThemePreview } from "./theme-preview";
 
 interface ThemeEditorFormProps {
-  tenantId: string;
   currentName: string;
   currentTheme: TenantTheme;
 }
 
 export function ThemeEditorForm({
-  tenantId,
   currentName,
   currentTheme,
 }: ThemeEditorFormProps) {
@@ -25,16 +37,25 @@ export function ThemeEditorForm({
     INITIAL_ACTION_STATE
   );
 
-  // Estado local para preview em tempo real
-  const [previewColor, setPreviewColor] = useState(currentTheme.primaryColor);
-  const [previewRadius, setPreviewRadius] = useState(currentTheme.borderRadius);
+  // Rascunho dos campos visuais: alimenta a pré-visualização em tempo real
+  const [draft, setDraft] = useState({
+    ...currentTheme,
+    font: currentTheme.font ?? THEME_DEFAULTS.font,
+    chatBackground: currentTheme.chatBackground ?? THEME_DEFAULTS.chatBackground,
+    bubbleStyle: currentTheme.bubbleStyle ?? THEME_DEFAULTS.bubbleStyle,
+  });
+
+  // onSubmit em vez de `action`: o React limparia os campos após salvar
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    startTransition(() => formAction(formData));
+  }
 
   return (
     <div className="grid gap-8 lg:grid-cols-2">
       {/* ── Formulário ── */}
-      <form action={formAction} className="space-y-6">
-        <input type="hidden" name="tenantId" value={tenantId} />
-
+      <form onSubmit={handleSubmit} className="space-y-6">
         {/* Mensagem de sucesso */}
         {state.success && (
           <div
@@ -88,8 +109,8 @@ export function ThemeEditorForm({
               id="primaryColor"
               name="primaryColor"
               type="color"
-              defaultValue={currentTheme.primaryColor}
-              onChange={(e) => setPreviewColor(e.target.value)}
+              value={draft.primaryColor}
+              onChange={(e) => setDraft({ ...draft, primaryColor: e.target.value })}
               className="h-10 w-14 cursor-pointer rounded border border-[var(--color-border)] bg-transparent p-1"
               aria-describedby={
                 state.fieldErrors?.primaryColor
@@ -99,8 +120,7 @@ export function ThemeEditorForm({
             />
             <Input
               type="text"
-              value={previewColor}
-              onChange={(e) => setPreviewColor(e.target.value)}
+              value={draft.primaryColor}
               className="w-32 font-mono text-sm"
               aria-label="Código da cor primária"
               readOnly
@@ -122,7 +142,7 @@ export function ThemeEditorForm({
           <Label htmlFor="borderRadius">
             Curvatura das Bordas:{" "}
             <span className="font-mono text-[var(--color-muted-foreground)]">
-              {previewRadius}px
+              {draft.borderRadius}px
             </span>
           </Label>
           <input
@@ -132,8 +152,8 @@ export function ThemeEditorForm({
             min="0"
             max="24"
             step="1"
-            defaultValue={currentTheme.borderRadius}
-            onChange={(e) => setPreviewRadius(Number(e.target.value))}
+            value={draft.borderRadius}
+            onChange={(e) => setDraft({ ...draft, borderRadius: Number(e.target.value) })}
             className="w-full accent-[var(--color-primary-text)]"
             aria-describedby={
               state.fieldErrors?.borderRadius
@@ -154,6 +174,41 @@ export function ThemeEditorForm({
             </p>
           )}
         </div>
+
+        {/* Fonte */}
+        <div className="space-y-2">
+          <Label htmlFor="font">Fonte</Label>
+          <select
+            id="font"
+            name="font"
+            value={draft.font}
+            onChange={(e) => setDraft({ ...draft, font: e.target.value as TenantFont })}
+            className="flex h-10 w-full rounded-md border border-[var(--color-border)] bg-[var(--color-background)] px-3 py-2 text-sm text-[var(--color-foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--color-ring)] focus:ring-offset-2"
+          >
+            {Object.entries(TENANT_FONTS).map(([value, { label }]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <OptionGroup
+          legend="Fundo do chat"
+          hint="Só o cliente vê"
+          name="chatBackground"
+          options={CHAT_BACKGROUNDS}
+          value={draft.chatBackground}
+          onChange={(chatBackground) => setDraft({ ...draft, chatBackground })}
+        />
+
+        <OptionGroup
+          legend="Estilo da bolha"
+          name="bubbleStyle"
+          options={BUBBLE_STYLES}
+          value={draft.bubbleStyle}
+          onChange={(bubbleStyle) => setDraft({ ...draft, bubbleStyle })}
+        />
 
         {/* URL do logo */}
         <div className="space-y-2">
@@ -186,53 +241,7 @@ export function ThemeEditorForm({
         </Button>
       </form>
 
-      {/* ── Preview em tempo real ── */}
-      <div className="space-y-4">
-        <h2 className="text-lg font-semibold">Pré-visualização</h2>
-        <div
-          className="rounded-lg border border-[var(--color-border)] p-6"
-          style={
-            {
-              "--preview-primary": previewColor,
-              "--preview-radius": `${previewRadius}px`,
-            } as React.CSSProperties
-          }
-        >
-          <div className="space-y-4">
-            {/* Simulação de botão com tema */}
-            <button
-              type="button"
-              className="px-4 py-2 text-sm font-medium transition-colors"
-              style={{
-                backgroundColor: previewColor,
-                color: readableTextOn(previewColor),
-                borderRadius: `${previewRadius}px`,
-              }}
-            >
-              Botão Exemplo
-            </button>
-
-            {/* Simulação de card */}
-            <div
-              className="border border-[var(--color-border)] p-4"
-              style={{ borderRadius: `${previewRadius}px` }}
-            >
-              <p className="text-sm font-medium">Card de exemplo</p>
-              <p className="text-xs text-[var(--color-muted-foreground)]">
-                Visualize como ficará a interface do portal.
-              </p>
-            </div>
-
-            {/* Simulação de input */}
-            <div
-              className="border border-[var(--color-border)] bg-[var(--color-background)] px-3 py-2 text-sm text-[var(--color-muted-foreground)]"
-              style={{ borderRadius: `${previewRadius}px` }}
-            >
-              Input de exemplo
-            </div>
-          </div>
-        </div>
-      </div>
+      <ThemePreview theme={draft} />
     </div>
   );
 }

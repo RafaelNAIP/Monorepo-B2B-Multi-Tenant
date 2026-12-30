@@ -17,12 +17,23 @@
   --shadow-card: 0 1px 2px rgb(15 23 42 / 0.06), 0 1px 3px rgb(15 23 42 / 0.08);
 
   /* ── Sobrescritos por tenant (lib/tenants/theme-vars.ts) ── */
+  --color-brand: #2563eb; /* cor exata da marca, sem texto por cima */
   --color-primary: #2563eb;
   --color-primary-foreground: #ffffff; /* texto sobre a marca */
   --color-primary-hover: #2157cf;
   --color-primary-text: #2563eb; /* marca usada como texto */
   --color-primary-muted: #edf2fd;
   --tenant-radius: 8px;
+  --tenant-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --chat-background: #ffffff;
+  --chat-pattern: none;
+  --chat-bubble-on-canvas: #f1f5f9;
+  --chat-bubble-radius-own: 16px;
+  --chat-bubble-radius-other: 16px;
+
+  /* Bolha recebida; muda dentro de .chat-canvas */
+  --chat-bubble-other: #f1f5f9;
 }
 
 /* ── Reset base ── */
@@ -33,9 +44,7 @@
 }
 
 body {
-  font-family:
-    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
-    Arial, sans-serif;
+  font-family: var(--tenant-font);
   background-color: var(--color-background);
   color: var(--color-foreground);
   -webkit-font-smoothing: antialiased;
@@ -45,4 +54,17 @@ body {
 a {
   color: inherit;
   text-decoration: none;
+}
+
+/* Contêiner que recebe as variáveis de themeToCssVars */
+.tenant-theme {
+  font-family: var(--tenant-font);
+}
+
+/* Fundo do chat na visão do cliente */
+.chat-canvas {
+  --chat-bubble-other: var(--chat-bubble-on-canvas);
+  background-color: var(--chat-background);
+  background-image: var(--chat-pattern);
+  background-size: 18px 18px;
 }

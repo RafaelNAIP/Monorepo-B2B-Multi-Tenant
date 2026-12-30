@@ -55,3 +55,18 @@ export function nearestAccessibleColor(color: string, background: string): strin
   }
   return target;
 }
+
+/** Abaixo disso, manter texto branco exigiria descaracterizar a cor. */
+const MIN_CONTRAST_TO_KEEP_WHITE = 3;
+
+/**
+ * Fundo e texto para usar a cor da marca como preenchimento. Em tons médios,
+ * escurece a cor só o necessário para o branco passar; cores claras ficam
+ * intactas e recebem texto escuro.
+ */
+export function accessibleFill(color: string): { fill: string; text: string } {
+  if (contrastRatio(WHITE, color) >= MIN_CONTRAST_TO_KEEP_WHITE) {
+    return { fill: nearestAccessibleColor(color, WHITE), text: WHITE };
+  }
+  return { fill: color, text: readableTextOn(color) };
+}

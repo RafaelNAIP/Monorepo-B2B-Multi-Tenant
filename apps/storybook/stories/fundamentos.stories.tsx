@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
+import { TENANT_FONTS } from "@/lib/tenants/theme-options";
+
 const COLORS = [
+  "--color-brand",
   "--color-primary",
   "--color-primary-foreground",
   "--color-primary-hover",
@@ -16,7 +19,7 @@ const COLORS = [
   "--color-destructive",
 ];
 
-/** Troque o tenant na barra: tudo que começa com --color-primary é derivado da marca. */
+/** Troque o tenant na barra: as cores --color-brand e --color-primary-* vêm da marca. */
 const meta: Meta = { title: "Fundamentos/Tokens" };
 
 export default meta;
@@ -45,5 +48,18 @@ export const Curvatura: StoryObj = {
     >
       --tenant-radius
     </div>
+  ),
+};
+
+export const Fontes: StoryObj = {
+  render: () => (
+    <ul className="max-w-xl space-y-4">
+      {Object.entries(TENANT_FONTS).map(([id, { label, stack }]) => (
+        <li key={id} style={{ fontFamily: stack }}>
+          <p className="text-xs text-[var(--color-muted-foreground)]">{label}</p>
+          <p className="text-lg">Olá! Não consigo emitir a nota nº 1.234.</p>
+        </li>
+      ))}
+    </ul>
   ),
 };

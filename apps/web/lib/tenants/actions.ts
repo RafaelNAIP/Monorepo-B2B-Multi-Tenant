@@ -23,6 +23,9 @@ export async function updateThemeAction(
     primaryColor: formData.get("primaryColor") as string,
     borderRadius: Number(formData.get("borderRadius")),
     logoUrl: formData.get("logoUrl") as string,
+    font: formData.get("font"),
+    chatBackground: formData.get("chatBackground"),
+    bubbleStyle: formData.get("bubbleStyle"),
   };
 
   const parsed = tenantThemeSchema.safeParse(raw);
@@ -32,14 +35,8 @@ export async function updateThemeAction(
   }
 
   // tenantId vem da sessão, nunca do FormData
-  const updated = await updateTenantTheme(session.tenantId, {
-    companyName: parsed.data.companyName,
-    theme: {
-      primaryColor: parsed.data.primaryColor,
-      borderRadius: parsed.data.borderRadius,
-      logoUrl: parsed.data.logoUrl,
-    },
-  });
+  const { companyName, ...theme } = parsed.data;
+  const updated = await updateTenantTheme(session.tenantId, { companyName, theme });
 
   if (!updated) {
     return {

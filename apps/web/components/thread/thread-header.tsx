@@ -13,7 +13,7 @@ interface ThreadHeaderProps {
  */
 export function ThreadHeader({ tenant, ticket }: ThreadHeaderProps) {
   return (
-    <header className="border-b border-t-[3px] border-b-[var(--color-border)] border-t-[var(--color-primary)] bg-[var(--color-background)]">
+    <header className="border-b border-t-[3px] border-b-[var(--color-border)] border-t-[var(--color-brand)] bg-[var(--color-background)]">
       <div className="mx-auto flex max-w-3xl items-center gap-4 px-4 py-4">
         <BrandLogo name={tenant.name} logoUrl={tenant.theme.logoUrl} />
 

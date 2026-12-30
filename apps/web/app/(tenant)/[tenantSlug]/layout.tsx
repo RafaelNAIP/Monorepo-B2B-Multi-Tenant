@@ -37,7 +37,7 @@ export default async function TenantLayout({
   return (
     <div
       data-tenant={parsed.data}
-      className="flex min-h-screen flex-col"
+      className="tenant-theme flex min-h-screen flex-col"
       style={themeStyles}
     >
       {children}

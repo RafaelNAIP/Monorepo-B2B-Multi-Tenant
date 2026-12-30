@@ -30,6 +30,9 @@ describe("updateThemeAction", () => {
     primaryColor: "#10b981",
     borderRadius: "12",
     logoUrl: "https://example.com/newlogo.png",
+    font: "lora",
+    chatBackground: "dots",
+    bubbleStyle: "tail",
   };
 
   it("atualiza tema com dados válidos", async () => {
@@ -89,6 +92,9 @@ describe("updateThemeAction", () => {
           primaryColor: "#10b981",
           borderRadius: 12,
           logoUrl: "https://example.com/newlogo.png",
+          font: "lora",
+          chatBackground: "dots",
+          bubbleStyle: "tail",
         },
       },
     });

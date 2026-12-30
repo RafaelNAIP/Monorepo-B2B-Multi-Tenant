@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import type { Decorator, Preview } from "@storybook/react-vite";
 
+import "../../web/app/fonts";
 import "../../web/app/globals.css";
 
 import { themeToCssVars } from "@/lib/tenants/theme-vars";
@@ -16,6 +17,7 @@ const withTenant: Decorator = (Story, { globals }) => {
     <div
       key={tenant.slug}
       data-tenant={tenant.slug}
+      className="tenant-theme"
       style={themeToCssVars(tenant.theme) as CSSProperties}
     >
       <Story />

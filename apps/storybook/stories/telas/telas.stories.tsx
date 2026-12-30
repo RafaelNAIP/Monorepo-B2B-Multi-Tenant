@@ -64,7 +64,6 @@ export const EditorDeMarca: StoryObj = {
     return (
       <AdminFrame tenant={tenant}>
         <ThemeEditorForm
-          tenantId={tenant.id}
           currentName={tenant.name}
           currentTheme={tenant.theme}
         />

@@ -8,11 +8,27 @@ describe("tenantThemeSchema", () => {
     primaryColor: "#2563eb",
     borderRadius: 8,
     logoUrl: "https://example.com/logo.png",
+    font: "inter",
+    chatBackground: "dots",
+    bubbleStyle: "tail",
   };
 
   it("aceita input válido completo", () => {
     const result = tenantThemeSchema.safeParse(validInput);
     expect(result.success).toBe(true);
+  });
+
+  // ── fonte, fundo e bolha ──
+
+  it.each([
+    ["font", "comic-sans", "Selecione uma fonte"],
+    ["font", undefined, "Selecione uma fonte"],
+    ["chatBackground", "url(https://x.com)", "Selecione um fundo para o chat"],
+    ["bubbleStyle", "estrela", "Selecione um estilo de bolha"],
+  ])("rejeita %s fora da lista (%s)", (field, value, message) => {
+    const result = tenantThemeSchema.safeParse({ ...validInput, [field]: value });
+    expect(result.success).toBe(false);
+    expect(result.error?.flatten().fieldErrors).toEqual({ [field]: [message] });
   });
 
   // ── companyName ──

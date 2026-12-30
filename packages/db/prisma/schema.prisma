@@ -56,12 +56,41 @@ enum ClosedReason {
   auto_closed
 }
 
+// Valores iguais às chaves de apps/web/lib/tenants/theme-options.ts
+enum TenantFont {
+  system
+  inter
+  nunito
+  source_sans
+  space_grotesk
+  atkinson
+  lora
+}
+
+enum ChatBackground {
+  plain
+  tint
+  dots
+  grid
+}
+
+enum BubbleStyle {
+  rounded
+  tail
+  square
+}
+
 // === COMPOSITE TYPES (documentos embarcados) ===
 
 type TenantTheme {
   primaryColor String
   borderRadius Int
   logoUrl      String
+
+  // Opcionais: tenants antigos não têm estes campos (o app usa os padrões)
+  font           TenantFont?
+  chatBackground ChatBackground?
+  bubbleStyle    BubbleStyle?
 }
 
 // === MODELS ===

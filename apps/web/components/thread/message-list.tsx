@@ -1,3 +1,5 @@
+import { cn } from "@empresa/ui";
+
 import type { Message } from "@/lib/messages/types";
 import type { SenderRole } from "@/lib/messages/constants";
 
@@ -18,10 +20,13 @@ export function MessageList({
   currentRole,
   threadToken,
 }: MessageListProps) {
+  // O admin passa o dia no chat: o fundo da marca é só para o cliente
+  const canvas = currentRole === "client" ? "chat-canvas" : "";
+
   if (messages.length === 0) {
     return (
-      <div className="flex flex-1 items-center justify-center p-8">
-        <p className="text-sm text-[var(--color-muted-foreground)]">
+      <div className={cn("flex flex-1 items-center justify-center p-8", canvas)}>
+        <p className="rounded-lg bg-[var(--color-background)] px-3 py-2 text-sm text-[var(--color-muted-foreground)]">
           Nenhuma mensagem ainda. Inicie a conversa!
         </p>
       </div>
@@ -29,7 +34,7 @@ export function MessageList({
   }
 
   return (
-    <div className="flex flex-1 flex-col gap-3 overflow-y-auto p-4">
+    <div className={cn("flex flex-1 flex-col gap-3 overflow-y-auto p-4", canvas)}>
       {messages.map((msg) => (
         <ChatBubble
           key={msg.id}

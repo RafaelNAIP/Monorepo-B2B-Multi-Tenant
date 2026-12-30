@@ -21,7 +21,7 @@ export function AdminNav({ tenantSlug }: AdminNavProps) {
   const links: NavLink[] = [
     {
       href: `/${tenantSlug}/admin`,
-      label: "Tenants",
+      label: "Empresa",
       exact: true,
     },
     {

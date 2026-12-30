@@ -5,11 +5,6 @@ import type { TenantTheme } from "./types";
 
 // ─── Public API ───────────────────────────────────────────────────
 
-/** Returns all tenants */
-export async function getAllTenants() {
-  return prisma.tenant.findMany();
-}
-
 /** Finds a tenant by slug */
 export async function getTenantBySlug(slug: string) {
   return prisma.tenant.findUnique({ where: { slug } });

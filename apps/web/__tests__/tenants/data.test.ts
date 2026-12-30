@@ -5,7 +5,6 @@ import { prismaMock, resetPrismaMocks } from "../helpers/mock-prisma";
 vi.mock("@empresa/db", () => ({ prisma: prismaMock }));
 
 import {
-  getAllTenants,
   getTenantBySlug,
   getTenantById,
   updateTenantTheme,
@@ -54,19 +53,6 @@ const MOCK_TENANTS = [
 
 beforeEach(() => {
   resetPrismaMocks();
-});
-
-// ─── getAllTenants ───────────────────────────────────────────────────
-
-describe("getAllTenants", () => {
-  it("retorna todos os tenants cadastrados", async () => {
-    prismaMock.tenant.findMany.mockResolvedValue(MOCK_TENANTS);
-
-    const tenants = await getAllTenants();
-    expect(tenants.length).toBe(3);
-    expect(prismaMock.tenant.findMany).toHaveBeenCalledOnce();
-  });
-
 });
 
 // ─── getTenantBySlug ────────────────────────────────────────────────

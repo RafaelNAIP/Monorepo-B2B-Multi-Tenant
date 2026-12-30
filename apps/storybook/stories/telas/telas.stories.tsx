@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { AdminHeader } from "@/app/(tenant)/[tenantSlug]/admin/admin-header";
 import { AdminTicketTable } from "@/app/(tenant)/[tenantSlug]/admin/chamados/admin-ticket-table";
 import { ThemeEditorForm } from "@/app/(tenant)/[tenantSlug]/admin/tema/theme-editor-form";
+import { CompanyCard } from "@/app/(tenant)/[tenantSlug]/admin/company-card";
 import { LoginCard } from "@/app/(tenant)/[tenantSlug]/auth/login-card";
 
 import type { Tenant } from "@/lib/tenants/types";
@@ -67,6 +68,18 @@ export const EditorDeMarca: StoryObj = {
           currentName={tenant.name}
           currentTheme={tenant.theme}
         />
+      </AdminFrame>
+    );
+  },
+};
+
+export const MinhaEmpresa: StoryObj = {
+  name: "Minha empresa",
+  render: (_args, { globals }) => {
+    const tenant = resolveTenant(globals.tenant);
+    return (
+      <AdminFrame tenant={tenant}>
+        <CompanyCard tenant={tenant} />
       </AdminFrame>
     );
   },

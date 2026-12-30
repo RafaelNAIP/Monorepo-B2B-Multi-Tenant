@@ -1,6 +1,10 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { getPresignedDownloadUrl, getPresignedUploadUrl } from "@/lib/storage/presign";
+import {
+  getPresignedDownloadUrl,
+  getPresignedImageUrl,
+  getPresignedUploadUrl,
+} from "@/lib/storage/presign";
 
 // Assinatura SigV4 é calculada localmente: estes testes usam o SDK real, sem rede.
 const FILE_KEY = "507f1f77bcf86cd799439011/novo/a1b2c3d4-0000-4000-8000-000000000000.png";
@@ -77,5 +81,14 @@ describe("getPresignedDownloadUrl", () => {
     const disposition = url.searchParams.get("response-content-disposition") ?? "";
     expect(disposition).not.toMatch(/[\r\n]/);
     expect(disposition.match(/"/g)?.length ?? 0).toBeLessThanOrEqual(2);
+  });
+});
+
+describe("getPresignedImageUrl", () => {
+  it("abre a imagem na página, sem forçar download", async () => {
+    const url = new URL(await getPresignedImageUrl(FILE_KEY));
+    expect(url.pathname).toBe(`/empresa-uploads/${FILE_KEY}`);
+    expect(url.searchParams.get("X-Amz-Expires")).toBe("3600");
+    expect(url.searchParams.has("response-content-disposition")).toBe(false);
   });
 });

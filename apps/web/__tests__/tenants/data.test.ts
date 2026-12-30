@@ -117,59 +117,90 @@ describe("getTenantById", () => {
 // ─── updateTenantTheme ──────────────────────────────────────────────
 
 describe("updateTenantTheme", () => {
-  it("atualiza o tema de um tenant existente", async () => {
-    const updated = {
-      ...MOCK_TENANTS[0],
-      name: "Nova Empresa",
-      theme: {
-        primaryColor: "#10b981",
-        borderRadius: 16,
-        logoUrl: "https://example.com/newlogo.png",
-      },
-    };
-    prismaMock.tenant.update.mockResolvedValue(updated);
+  const TENANT = "507f1f77bcf86cd799439011";
+  const NEW_KEY = `${TENANT}/novo/novo.png`;
+  const OLD_KEY = `${TENANT}/novo/antigo.png`;
+  const update = {
+    companyName: "Nova Empresa",
+    theme: {
+      primaryColor: "#10b981",
+      borderRadius: 16,
+      font: "lora",
+      chatBackground: "dots",
+      bubbleStyle: "tail",
+    },
+  } as const;
 
-    const result = await updateTenantTheme("t_01", {
-      companyName: "Nova Empresa",
-      theme: {
-        primaryColor: "#10b981",
-        borderRadius: 16,
-        logoUrl: "https://example.com/newlogo.png",
-      },
+  /** Banco mínimo com estado, para verificar o resultado e não as chamadas. */
+  function setup(logoUrl: string, attachment: Record<string, unknown> = {}) {
+    const tenant = { id: TENANT, name: "Antiga", theme: { logoUrl } };
+    const attachments = [
+      { fileKey: OLD_KEY, tenantId: TENANT, status: "completed", fileSize: 100 },
+      { fileKey: NEW_KEY, tenantId: TENANT, status: "pending", fileSize: 100, ...attachment },
+    ];
+    const matches = (row: Record<string, unknown>, where: Record<string, unknown>) =>
+      Object.entries(where).every(([key, value]) => row[key] === value);
+
+    prismaMock.tenant.findUnique.mockImplementation(async ({ where }) =>
+      where.id === TENANT ? tenant : null,
+    );
+    prismaMock.tenant.update.mockImplementation(async ({ data }) => Object.assign(tenant, data));
+    prismaMock.attachment.findFirst.mockImplementation(
+      async ({ where }) => attachments.find((row) => matches(row, where)) ?? null,
+    );
+    prismaMock.attachment.updateMany.mockImplementation(async ({ where, data }) => {
+      const rows = attachments.filter((row) => matches(row, where));
+      rows.forEach((row) => Object.assign(row, data));
+      return { count: rows.length };
     });
+    return { tenant, attachments };
+  }
 
-    expect(result).not.toBeNull();
-    expect(result!.name).toBe("Nova Empresa");
-    expect(result!.theme.primaryColor).toBe("#10b981");
-    expect(result!.theme.borderRadius).toBe(16);
-    expect(result!.theme.logoUrl).toBe("https://example.com/newlogo.png");
-    expect(prismaMock.tenant.update).toHaveBeenCalledWith({
-      where: { id: "t_01" },
-      data: {
-        name: "Nova Empresa",
-        theme: {
-          primaryColor: "#10b981",
-          borderRadius: 16,
-          logoUrl: "https://example.com/newlogo.png",
-        },
-      },
+  it("grava o tema e mantém o logo quando não há arquivo novo", async () => {
+    const { tenant } = setup("https://cdn.com/logo.png");
+
+    expect(await updateTenantTheme(TENANT, update)).toBe("saved");
+    expect(tenant).toMatchObject({
+      name: "Nova Empresa",
+      theme: { ...update.theme, logoUrl: "https://cdn.com/logo.png" },
     });
   });
 
-  it("retorna null para tenant inexistente", async () => {
-    prismaMock.tenant.update.mockRejectedValue(
-      new Error("Record to update not found.")
+  it("troca o logo, confirma o arquivo novo e libera o antigo para limpeza", async () => {
+    const { tenant, attachments } = setup(`/api/logo/${OLD_KEY}`);
+
+    expect(await updateTenantTheme(TENANT, { ...update, logoFileKey: NEW_KEY })).toBe("saved");
+    expect(tenant.theme.logoUrl).toBe(`/api/logo/${NEW_KEY}`);
+    expect(attachments.map((row) => row.status)).toEqual(["pending", "completed"]);
+  });
+
+  it("aceita salvar de novo com o mesmo arquivo já em uso", async () => {
+    const { tenant, attachments } = setup(`/api/logo/${NEW_KEY}`, { status: "completed" });
+
+    expect(await updateTenantTheme(TENANT, { ...update, logoFileKey: NEW_KEY })).toBe("saved");
+    expect(tenant.theme.logoUrl).toBe(`/api/logo/${NEW_KEY}`);
+    expect(attachments[1]!.status).toBe("completed");
+  });
+
+  it.each([
+    ["de outro tenant", { tenantId: "507f1f77bcf86cd799439022" }],
+    ["já usado em um chamado", { status: "completed" }],
+    ["ligado a um chamado", { ticketId: "507f191e810c19729de860ea" }],
+    ["maior que o limite", { fileSize: 2 * 1024 * 1024 + 1 }],
+  ])("recusa arquivo %s e não altera nada", async (_caso, attachment) => {
+    const { tenant } = setup("https://cdn.com/logo.png", attachment);
+
+    expect(await updateTenantTheme(TENANT, { ...update, logoFileKey: NEW_KEY })).toBe(
+      "invalid_logo",
     );
+    expect(tenant).toMatchObject({ name: "Antiga", theme: { logoUrl: "https://cdn.com/logo.png" } });
+  });
 
-    const result = await updateTenantTheme("t_99", {
-      companyName: "Fantasma",
-      theme: {
-        primaryColor: "#ffffff",
-        borderRadius: 4,
-        logoUrl: "https://example.com/logo.png",
-      },
-    });
+  it("avisa quando o tenant não existe e propaga falha do banco", async () => {
+    setup("");
+    expect(await updateTenantTheme("507f1f77bcf86cd799439099", update)).toBe("not_found");
 
-    expect(result).toBeNull();
+    prismaMock.tenant.update.mockRejectedValue(new Error("conexão perdida"));
+    await expect(updateTenantTheme(TENANT, update)).rejects.toThrow("conexão perdida");
   });
 });

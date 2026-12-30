@@ -41,6 +41,38 @@ describe("ThemeEditorForm", () => {
     expect(updateThemeAction).not.toHaveBeenCalled();
   });
 
+  it("aceita o código da cor digitado e ignora código incompleto", () => {
+    const hex = screen.getByLabelText<HTMLInputElement>("Código da cor primária");
+
+    fireEvent.change(hex, { target: { value: "#2563e" } });
+    expect(cssVar("--color-brand")).toBe("#059669");
+
+    fireEvent.change(hex, { target: { value: "#2563eb" } });
+    expect(cssVar("--color-brand")).toBe("#2563eb");
+    expect(screen.getByLabelText<HTMLInputElement>("Cor Primária").value).toBe("#2563eb");
+  });
+
+  it("avisa do contraste, aplica a sugestão e não impede salvar", async () => {
+    const hex = screen.getByLabelText<HTMLInputElement>("Código da cor primária");
+    fireEvent.change(hex, { target: { value: "#facc15" } });
+    expect(screen.getByTestId("contrast-notice").textContent).toContain("1,53:1");
+
+    const save = screen.getByRole<HTMLButtonElement>("button", { name: "Salvar Configurações" });
+    expect(save.disabled).toBe(false);
+
+    fireEvent.click(screen.getByRole("button", { name: /^Usar #/ }));
+    expect(hex.value).not.toBe("#facc15");
+    expect(screen.getByTestId("contrast-notice").textContent).toContain("Passa");
+    expect(screen.queryByRole("button", { name: /^Usar #/ })).toBeNull();
+  });
+
+  it("alterna a prévia entre cliente e admin", () => {
+    expect(preview().querySelector(".chat-canvas")).not.toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Admin" }));
+    expect(preview().querySelector(".chat-canvas")).toBeNull();
+    expect(preview().textContent).toContain("Painel Admin");
+  });
+
   it("envia as escolhas e as mantém na tela depois de salvar", async () => {
     fireEvent.change(screen.getByLabelText("Nome da Empresa"), { target: { value: "Acme Nova" } });
     fireEvent.change(screen.getByLabelText("Fonte"), { target: { value: "nunito" } });
@@ -54,7 +86,7 @@ describe("ThemeEditorForm", () => {
       companyName: "Acme Nova",
       primaryColor: "#059669",
       borderRadius: "12",
-      logoUrl: "https://a.com/l.png",
+      logoFileKey: "",
       font: "nunito",
       chatBackground: "grid",
       bubbleStyle: "rounded",

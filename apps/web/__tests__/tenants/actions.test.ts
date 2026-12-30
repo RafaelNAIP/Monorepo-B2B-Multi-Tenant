@@ -29,11 +29,17 @@ describe("updateThemeAction", () => {
     companyName: "Empresa Atualizada",
     primaryColor: "#10b981",
     borderRadius: "12",
-    logoUrl: "https://example.com/newlogo.png",
     font: "lora",
     chatBackground: "dots",
     bubbleStyle: "tail",
   };
+
+  beforeEach(() => {
+    prismaMock.tenant.findUnique.mockResolvedValue({
+      id: "t_01",
+      theme: { logoUrl: "https://example.com/newlogo.png" },
+    });
+  });
 
   it("atualiza tema com dados válidos", async () => {
     prismaMock.tenant.update.mockResolvedValue({
@@ -134,24 +140,21 @@ describe("updateThemeAction", () => {
     expect(result.fieldErrors.borderRadius).toBeDefined();
   });
 
-  it("retorna erro para URL de logo inválida", async () => {
-    const fd = makeFormData({
-      ...validData,
-      logoUrl: "not-a-url",
-    });
+  it("aponta o campo do logo quando o arquivo enviado não é aceito", async () => {
+    prismaMock.attachment.findFirst.mockResolvedValue(null);
+
+    const fd = makeFormData({ ...validData, logoFileKey: "t_02/novo/alheio.png" });
     const result = await updateThemeAction(initialState, fd);
 
     expect(result.success).toBe(false);
-    expect(result.fieldErrors.logoUrl).toBeDefined();
+    expect(result.fieldErrors.logoFileKey).toBeDefined();
+    expect(prismaMock.tenant.update).not.toHaveBeenCalled();
   });
 
   it("retorna erro para tenant inexistente", async () => {
-    prismaMock.tenant.update.mockRejectedValue(
-      new Error("Record to update not found.")
-    );
+    prismaMock.tenant.findUnique.mockResolvedValue(null);
 
-    const fd = makeFormData(validData);
-    const result = await updateThemeAction(initialState, fd);
+    const result = await updateThemeAction(initialState, makeFormData(validData));
 
     expect(result.success).toBe(false);
     expect(result.error).toContain("não encontrado");

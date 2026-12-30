@@ -26,10 +26,12 @@ export const tenantThemeSchema = z.object({
     .number()
     .min(0, "Curvatura mínima é 0px")
     .max(24, "Curvatura máxima é 24px"),
-  logoUrl: z
+  // Vazio ou ausente = manter o logo atual
+  logoFileKey: z
     .string()
-    .url("URL do logo inválida")
-    .max(500, "URL deve ter no máximo 500 caracteres"),
+    .max(200, "Arquivo de logo inválido")
+    .optional()
+    .transform((key) => key || undefined),
   font: optionOf<TenantFont>(TENANT_FONTS, "Selecione uma fonte"),
   chatBackground: optionOf<ChatBackground>(CHAT_BACKGROUNDS, "Selecione um fundo para o chat"),
   bubbleStyle: optionOf<BubbleStyle>(BUBBLE_STYLES, "Selecione um estilo de bolha"),

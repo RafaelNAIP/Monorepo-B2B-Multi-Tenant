@@ -4,8 +4,8 @@ import type { Ticket } from "@/lib/tickets/types";
 import { TICKET_STATUS } from "@/lib/tickets/constants";
 
 interface ThreadHeaderProps {
-  tenant: Tenant;
-  ticket: Ticket;
+  tenant: Pick<Tenant, "name" | "theme">;
+  ticket: Pick<Ticket, "title" | "status">;
 }
 
 /**

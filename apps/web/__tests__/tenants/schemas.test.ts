@@ -7,7 +7,6 @@ describe("tenantThemeSchema", () => {
     companyName: "Minha Empresa",
     primaryColor: "#2563eb",
     borderRadius: 8,
-    logoUrl: "https://example.com/logo.png",
     font: "inter",
     chatBackground: "dots",
     bubbleStyle: "tail",
@@ -148,35 +147,13 @@ describe("tenantThemeSchema", () => {
     }
   });
 
-  // ── logoUrl ──
+  // ── logoFileKey ──
 
-  it("aceita URL válida", () => {
-    const result = tenantThemeSchema.safeParse({
-      ...validInput,
-      logoUrl: "https://cdn.empresa.com/logos/acme.png",
-    });
-    expect(result.success).toBe(true);
-  });
-
-  it("rejeita URL inválida", () => {
-    const result = tenantThemeSchema.safeParse({
-      ...validInput,
-      logoUrl: "not-a-url",
-    });
-    expect(result.success).toBe(false);
-    if (!result.success) {
-      const err = result.error.flatten().fieldErrors.logoUrl;
-      expect(err).toBeDefined();
-      expect(err![0]).toContain("inválida");
+  it("trata a ausência de logo novo como manter o atual", () => {
+    for (const logoFileKey of [undefined, ""]) {
+      const result = tenantThemeSchema.safeParse({ ...validInput, logoFileKey });
+      expect(result.success && result.data.logoFileKey).toBeUndefined();
     }
-  });
-
-  it("rejeita URL com mais de 500 caracteres", () => {
-    const result = tenantThemeSchema.safeParse({
-      ...validInput,
-      logoUrl: "https://example.com/" + "a".repeat(490),
-    });
-    expect(result.success).toBe(false);
   });
 
   // ── Campos obrigatórios ──
@@ -195,12 +172,6 @@ describe("tenantThemeSchema", () => {
 
   it("rejeita input sem borderRadius", () => {
     const { borderRadius: _, ...without } = validInput;
-    const result = tenantThemeSchema.safeParse(without);
-    expect(result.success).toBe(false);
-  });
-
-  it("rejeita input sem logoUrl", () => {
-    const { logoUrl: _, ...without } = validInput;
     const result = tenantThemeSchema.safeParse(without);
     expect(result.success).toBe(false);
   });

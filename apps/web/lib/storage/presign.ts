@@ -42,3 +42,9 @@ export async function getPresignedDownloadUrl(input: {
   });
   return getSignedUrl(getR2Client(), command, { expiresIn: PRESIGN_DOWNLOAD_EXPIRY });
 }
+
+/** URL temporária para exibir a imagem na página (sem forçar download) */
+export async function getPresignedImageUrl(fileKey: string): Promise<string> {
+  const command = new GetObjectCommand({ Bucket: getBucketName(), Key: fileKey });
+  return getSignedUrl(getR2Client(), command, { expiresIn: PRESIGN_DOWNLOAD_EXPIRY });
+}

@@ -22,7 +22,7 @@ export async function updateThemeAction(
     companyName: formData.get("companyName") as string,
     primaryColor: formData.get("primaryColor") as string,
     borderRadius: Number(formData.get("borderRadius")),
-    logoUrl: formData.get("logoUrl") as string,
+    logoFileKey: formData.get("logoFileKey") ?? undefined,
     font: formData.get("font"),
     chatBackground: formData.get("chatBackground"),
     bubbleStyle: formData.get("bubbleStyle"),
@@ -35,10 +35,18 @@ export async function updateThemeAction(
   }
 
   // tenantId vem da sessão, nunca do FormData
-  const { companyName, ...theme } = parsed.data;
-  const updated = await updateTenantTheme(session.tenantId, { companyName, theme });
+  const { companyName, logoFileKey, ...theme } = parsed.data;
+  const status = await updateTenantTheme(session.tenantId, { companyName, theme, logoFileKey });
 
-  if (!updated) {
+  if (status === "invalid_logo") {
+    return {
+      success: false,
+      error: null,
+      fieldErrors: { logoFileKey: ["Não foi possível usar este arquivo. Envie o logo de novo."] },
+    };
+  }
+
+  if (status === "not_found") {
     return {
       success: false,
       error: "Tenant não encontrado.",

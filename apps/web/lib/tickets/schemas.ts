@@ -32,11 +32,7 @@ export const ticketFilterSchema = z.object({
   search: z.string().optional().catch(undefined),
 });
 
+// adminUserId NÃO entra aqui: o responsável vem sempre da sessão (session.sub)
 export const assignTicketSchema = z.object({
-  ticketId: z
-    .string()
-    .min(1, "ID do chamado é obrigatório"),
-  adminUserId: z
-    .string()
-    .min(1, "ID do administrador é obrigatório"),
+  ticketId: z.string().min(1, "ID do chamado é obrigatório"),
 });

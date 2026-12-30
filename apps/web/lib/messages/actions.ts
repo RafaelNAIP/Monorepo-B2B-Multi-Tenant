@@ -5,7 +5,7 @@ import { requireSession } from "@empresa/auth";
 
 import { createMessageSchema, createThreadAccessSchema, feedbackSchema } from "./schemas";
 import { createMessage, createThreadAccess, getMessagesByTicket } from "./data";
-import { submitTicketFeedback, getTicketById } from "@/lib/tickets/data";
+import { getTicketById, submitTicketFeedback } from "@/lib/tickets/data";
 import {
   validationErrorState,
   type ActionState,
@@ -143,6 +143,17 @@ export async function createThreadAccessAction(
     return validationErrorState(parsed.error);
   }
 
+  // O chamado precisa ser do tenant do admin: senão ele geraria link (e derrubaria
+  // o link existente) de um chamado de outra empresa.
+  const ticket = await getTicketById(parsed.data.ticketId);
+  if (!ticket || ticket.tenantId !== session.tenantId) {
+    return {
+      success: false,
+      error: "Chamado não encontrado.",
+      fieldErrors: {},
+    };
+  }
+
   const access = await createThreadAccess({
     ticketId: parsed.data.ticketId,
     tenantId: parsed.data.tenantId,
@@ -186,7 +197,11 @@ export async function submitFeedbackAction(
     return validationErrorState(parsed.error);
   }
 
-  const result = await submitTicketFeedback(parsed.data.ticketId, parsed.data.resolution);
+  const result = await submitTicketFeedback(
+    parsed.data.ticketId,
+    parsed.data.resolution,
+    auth.actor.tenantId
+  );
 
   if (!result) {
     return {

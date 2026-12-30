@@ -11,6 +11,11 @@ vi.mock("../../lib/messages/data", () => ({
     mockGetThreadAccessByToken(...args),
 }));
 
+const mockGetTicketById = vi.fn();
+vi.mock("@/lib/tickets/data", () => ({
+  getTicketById: (...args: unknown[]) => mockGetTicketById(...args),
+}));
+
 import { resolveThreadActor } from "../../lib/messages/actor";
 
 // ─── Fixtures ───────────────────────────────────────────────────
@@ -43,6 +48,9 @@ const threadAccess = {
 beforeEach(() => {
   mockGetSession.mockReset();
   mockGetThreadAccessByToken.mockReset();
+  mockGetTicketById.mockReset();
+  // Por padrão, o chamado é do tenant da sessão (admin autorizado)
+  mockGetTicketById.mockResolvedValue({ id: TICKET_ID, tenantId: "tenant_001" });
 });
 
 describe("resolveThreadActor", () => {
@@ -99,6 +107,23 @@ describe("resolveThreadActor", () => {
   });
 
   // ── Falhas ──
+
+  it("retorna 403 quando a sessão não é admin (cliente tentando operar a thread)", async () => {
+    mockGetSession.mockResolvedValue({ ...adminSession, role: "client" });
+
+    const result = await resolveThreadActor(TICKET_ID);
+
+    expect(result).toEqual({ ok: false, status: 403, message: "Acesso negado." });
+  });
+
+  it("retorna 403 quando o chamado é de outro tenant", async () => {
+    mockGetSession.mockResolvedValue(adminSession);
+    mockGetTicketById.mockResolvedValue({ id: TICKET_ID, tenantId: "tenant_OUTRO" });
+
+    const result = await resolveThreadActor(TICKET_ID);
+
+    expect(result).toEqual({ ok: false, status: 403, message: "Acesso negado." });
+  });
 
   it("retorna 401 sem sessão e sem token", async () => {
     mockGetSession.mockResolvedValue(null);

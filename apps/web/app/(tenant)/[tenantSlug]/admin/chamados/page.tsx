@@ -62,7 +62,6 @@ export default async function AdminChamadosPage({
       <AdminTicketTable
         tickets={result.items}
         assignedNames={assignedNames}
-        adminUserId={session.sub}
         tenantSlug={tenantSlug}
         initialStatus={status}
         initialSearch={search ?? ""}

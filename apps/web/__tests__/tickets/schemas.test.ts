@@ -117,7 +117,6 @@ describe("ticketFilterSchema", () => {
 describe("assignTicketSchema", () => {
   const validInput = {
     ticketId: "tkt_001",
-    adminUserId: "u_01",
   };
 
   it("aceita dados válidos", () => {
@@ -141,7 +140,7 @@ describe("assignTicketSchema", () => {
     expect(result.success).toBe(false);
   });
 
-  it("rejeita adminUserId vazio", () => {
+  it.skip("adminUserId não faz mais parte do schema (vem da sessão)", () => {
     const result = assignTicketSchema.safeParse({
       ...validInput,
       adminUserId: "",

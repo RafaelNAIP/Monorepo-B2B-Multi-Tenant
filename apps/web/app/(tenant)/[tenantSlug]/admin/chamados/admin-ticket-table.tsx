@@ -31,7 +31,6 @@ interface AdminTicketTableProps {
   /** Página já filtrada e paginada pelo servidor */
   tickets: Ticket[];
   assignedNames: Record<string, string>;
-  adminUserId: string;
   tenantSlug: string;
   initialStatus?: TicketStatus;
   initialSearch?: string;
@@ -47,7 +46,6 @@ const assignInitialState: AssignTicketActionState = {
 export function AdminTicketTable({
   tickets,
   assignedNames,
-  adminUserId,
   tenantSlug,
   initialStatus,
   initialSearch,
@@ -166,16 +164,6 @@ export function AdminTicketTable({
                             type="hidden"
                             name="ticketId"
                             value={ticket.id}
-                          />
-                          <input
-                            type="hidden"
-                            name="adminUserId"
-                            value={adminUserId}
-                          />
-                          <input
-                            type="hidden"
-                            name="tenantSlug"
-                            value={tenantSlug}
                           />
                           <Button
                             type="submit"

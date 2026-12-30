@@ -156,9 +156,11 @@ export async function createTicket(input: {
  */
 export async function assignTicket(
   ticketId: string,
-  adminUserId: string
+  adminUserId: string,
+  tenantId: string
 ) {
-  const ticket = await prisma.ticket.findUnique({ where: { id: ticketId } });
+  // Escopo por tenant: não encontrar o chamado em OUTRO tenant é "não encontrado"
+  const ticket = await prisma.ticket.findFirst({ where: { id: ticketId, tenantId } });
 
   if (!ticket) return null;
   if (ticket.status !== "open") return null;
@@ -179,8 +181,8 @@ export async function assignTicket(
  * Muda status para pending_feedback e define deadline de 24h.
  * Só funciona para tickets in_progress.
  */
-export async function disconnectTicket(ticketId: string) {
-  const ticket = await prisma.ticket.findUnique({ where: { id: ticketId } });
+export async function disconnectTicket(ticketId: string, tenantId: string) {
+  const ticket = await prisma.ticket.findFirst({ where: { id: ticketId, tenantId } });
 
   if (!ticket) return null;
   if (ticket.status !== "in_progress") return null;
@@ -206,9 +208,10 @@ export async function disconnectTicket(ticketId: string) {
  */
 export async function submitTicketFeedback(
   ticketId: string,
-  resolution: "resolved" | "unresolved"
+  resolution: "resolved" | "unresolved",
+  tenantId: string
 ) {
-  const ticket = await prisma.ticket.findUnique({ where: { id: ticketId } });
+  const ticket = await prisma.ticket.findFirst({ where: { id: ticketId, tenantId } });
 
   if (!ticket) return null;
   if (ticket.status !== "pending_feedback") return null;

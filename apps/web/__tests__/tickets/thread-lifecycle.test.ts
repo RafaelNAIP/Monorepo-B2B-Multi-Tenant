@@ -59,13 +59,13 @@ describe("Ciclo de vida da thread no ticket", () => {
 
   describe("disconnectTicket", () => {
     it("muda status para pending_feedback quando ticket está in_progress", async () => {
-      prismaMock.ticket.findUnique.mockResolvedValue(IN_PROGRESS_TICKET);
+      prismaMock.ticket.findFirst.mockResolvedValue(IN_PROGRESS_TICKET);
       prismaMock.ticket.update.mockImplementation(async ({ data }: any) => ({
         ...IN_PROGRESS_TICKET,
         ...data,
       }));
 
-      const result = await disconnectTicket("tkt_002");
+      const result = await disconnectTicket("tkt_002", "t_01");
       expect(result).not.toBeNull();
       expect(result!.status).toBe("pending_feedback");
       expect(result!.disconnectedAt).toBeDefined();
@@ -73,13 +73,13 @@ describe("Ciclo de vida da thread no ticket", () => {
     });
 
     it("define feedbackDeadline como 24h após disconnectedAt", async () => {
-      prismaMock.ticket.findUnique.mockResolvedValue(IN_PROGRESS_TICKET);
+      prismaMock.ticket.findFirst.mockResolvedValue(IN_PROGRESS_TICKET);
       prismaMock.ticket.update.mockImplementation(async ({ data }: any) => ({
         ...IN_PROGRESS_TICKET,
         ...data,
       }));
 
-      const result = await disconnectTicket("tkt_002");
+      const result = await disconnectTicket("tkt_002", "t_01");
       expect(result).not.toBeNull();
 
       const disconnected = new Date(result!.disconnectedAt!).getTime();
@@ -90,16 +90,16 @@ describe("Ciclo de vida da thread no ticket", () => {
     });
 
     it("retorna null para ticket que não existe", async () => {
-      prismaMock.ticket.findUnique.mockResolvedValue(null);
+      prismaMock.ticket.findFirst.mockResolvedValue(null);
 
-      const result = await disconnectTicket("tkt_999");
+      const result = await disconnectTicket("tkt_999", "t_01");
       expect(result).toBeNull();
     });
 
     it("retorna null para ticket que não está in_progress", async () => {
-      prismaMock.ticket.findUnique.mockResolvedValue(OPEN_TICKET);
+      prismaMock.ticket.findFirst.mockResolvedValue(OPEN_TICKET);
 
-      const result = await disconnectTicket("tkt_001");
+      const result = await disconnectTicket("tkt_001", "t_01");
       expect(result).toBeNull();
     });
   });
@@ -115,42 +115,42 @@ describe("Ciclo de vida da thread no ticket", () => {
     };
 
     it("marca ticket como resolved quando feedback é 'resolved'", async () => {
-      prismaMock.ticket.findUnique.mockResolvedValue(PENDING_TICKET);
+      prismaMock.ticket.findFirst.mockResolvedValue(PENDING_TICKET);
       prismaMock.ticket.update.mockImplementation(async ({ data }: any) => ({
         ...PENDING_TICKET,
         ...data,
       }));
 
-      const result = await submitTicketFeedback("tkt_002", "resolved");
+      const result = await submitTicketFeedback("tkt_002", "resolved", "t_01");
       expect(result).not.toBeNull();
       expect(result!.status).toBe("resolved");
       expect(result!.closedReason).toBe("client_confirmed");
     });
 
     it("marca ticket como closed quando feedback é 'unresolved'", async () => {
-      prismaMock.ticket.findUnique.mockResolvedValue(PENDING_TICKET);
+      prismaMock.ticket.findFirst.mockResolvedValue(PENDING_TICKET);
       prismaMock.ticket.update.mockImplementation(async ({ data }: any) => ({
         ...PENDING_TICKET,
         ...data,
       }));
 
-      const result = await submitTicketFeedback("tkt_002", "unresolved");
+      const result = await submitTicketFeedback("tkt_002", "unresolved", "t_01");
       expect(result).not.toBeNull();
       expect(result!.status).toBe("closed");
       expect(result!.closedReason).toBe("client_unresolved");
     });
 
     it("retorna null para ticket que não está em pending_feedback", async () => {
-      prismaMock.ticket.findUnique.mockResolvedValue(OPEN_TICKET);
+      prismaMock.ticket.findFirst.mockResolvedValue(OPEN_TICKET);
 
-      const result = await submitTicketFeedback("tkt_001", "resolved");
+      const result = await submitTicketFeedback("tkt_001", "resolved", "t_01");
       expect(result).toBeNull();
     });
 
     it("retorna null para ticket inexistente", async () => {
-      prismaMock.ticket.findUnique.mockResolvedValue(null);
+      prismaMock.ticket.findFirst.mockResolvedValue(null);
 
-      const result = await submitTicketFeedback("tkt_999", "resolved");
+      const result = await submitTicketFeedback("tkt_999", "resolved", "t_01");
       expect(result).toBeNull();
     });
   });

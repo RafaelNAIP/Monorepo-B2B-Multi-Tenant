@@ -51,7 +51,6 @@ export const ChamadosDoAdmin: StoryObj = {
           { ...TICKET, id: "ticket-3", status: "resolved", priority: "low" },
         ]}
         assignedNames={{ "user-admin": "Carlos Lima" }}
-        adminUserId="user-admin"
         tenantSlug={resolveTenant(globals.tenant).slug}
       />
     </AdminFrame>

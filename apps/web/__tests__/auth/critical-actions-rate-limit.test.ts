@@ -17,7 +17,7 @@ vi.mock("@/lib/tickets/data", () => ({
   assignTicket: (...args: unknown[]) => assignTicketMock(...args),
   disconnectTicket: vi.fn(),
   submitTicketFeedback: vi.fn(),
-  getTicketById: vi.fn(),
+  getTicketById: vi.fn(async () => ({ id: "tkt_1", tenantId: mockAdminSession.tenantId })),
   checkAutoClose: vi.fn(),
 }));
 
@@ -42,7 +42,7 @@ const assignInitial = { success: false, error: null };
 const accessInitial = { success: false, error: null, fieldErrors: {} };
 
 const assignForm = () =>
-  makeFormData({ ticketId: "tkt_1", adminUserId: "u_01" });
+  makeFormData({ ticketId: "tkt_1" });
 
 const accessForm = () =>
   makeFormData({

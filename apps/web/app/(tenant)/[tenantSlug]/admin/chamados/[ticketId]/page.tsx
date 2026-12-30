@@ -26,9 +26,12 @@ export async function generateMetadata({
   params,
 }: TicketDetailPageProps): Promise<Metadata> {
   const { ticketId } = await params;
-  const ticket = await getTicketById(ticketId);
+  const session = await getSession();
+  const ticket = session ? await getTicketById(ticketId) : null;
+  // Só expõe o título se o chamado for do tenant da sessão
+  const sameTenant = ticket?.tenantId === session?.tenantId;
   return {
-    title: ticket ? `Chamado: ${ticket.title}` : "Chamado não encontrado",
+    title: ticket && sameTenant ? `Chamado: ${ticket.title}` : "Chamado",
   };
 }
 

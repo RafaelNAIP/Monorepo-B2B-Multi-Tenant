@@ -78,12 +78,9 @@ export async function assignTicketAction(
   const limited = await guardCriticalAction("assignTicket", session.sub);
   if (limited) return { success: false, error: limited.error };
 
-  const raw = {
+  const parsed = assignTicketSchema.safeParse({
     ticketId: formData.get("ticketId") as string,
-    adminUserId: formData.get("adminUserId") as string,
-  };
-
-  const parsed = assignTicketSchema.safeParse(raw);
+  });
 
   if (!parsed.success) {
     return {
@@ -92,7 +89,8 @@ export async function assignTicketAction(
     };
   }
 
-  const result = await assignTicket(parsed.data.ticketId, parsed.data.adminUserId);
+  // Responsável e tenant vêm da sessão; o chamado precisa ser do tenant do admin
+  const result = await assignTicket(parsed.data.ticketId, session.sub, session.tenantId);
 
   if (!result) {
     return {
@@ -130,7 +128,7 @@ export async function disconnectTicketAction(
     };
   }
 
-  const result = await disconnectTicket(ticketId);
+  const result = await disconnectTicket(ticketId, session.tenantId);
 
   if (!result) {
     return {

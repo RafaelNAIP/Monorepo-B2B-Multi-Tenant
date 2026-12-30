@@ -1,4 +1,7 @@
 import { getSession } from "@empresa/auth";
+
+import { getTicketById } from "@/lib/tickets/data";
+
 import { getThreadAccessByToken } from "./data";
 
 // ─── Types ──────────────────────────────────────────────────────
@@ -55,18 +58,29 @@ export async function resolveThreadActor(
 
   // ── Tentativa 2: sessão de admin (cookie) ──
   const session = await getSession();
-  if (session) {
-    return {
-      ok: true,
-      actor: {
-        kind: "admin",
-        userId: session.sub,
-        tenantId: session.tenantId,
-        name: session.name,
-        tenantSlug: session.tenantSlug,
-      },
-    };
+  if (!session) {
+    return { ok: false, status: 401, message: "Autenticação necessária." };
   }
 
-  return { ok: false, status: 401, message: "Autenticação necessária." };
+  // Só admin opera a thread pela sessão; cliente só acessa por threadToken
+  if (session.role !== "admin") {
+    return { ok: false, status: 403, message: "Acesso negado." };
+  }
+
+  // O chamado precisa pertencer ao tenant do admin (isolamento entre empresas)
+  const ticket = await getTicketById(ticketId);
+  if (!ticket || ticket.tenantId !== session.tenantId) {
+    return { ok: false, status: 403, message: "Acesso negado." };
+  }
+
+  return {
+    ok: true,
+    actor: {
+      kind: "admin",
+      userId: session.sub,
+      tenantId: session.tenantId,
+      name: session.name,
+      tenantSlug: session.tenantSlug,
+    },
+  };
 }

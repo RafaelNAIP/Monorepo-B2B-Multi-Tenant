@@ -46,6 +46,11 @@ beforeEach(() => {
     threadChannel.subscribe(TICKET, (e) => received.push(e)),
     threadChannel.subscribe("tkt_ev_other", (e) => others.push(e)),
   ];
+  // Chamado do tenant da sessão (mockAdminSession.tenantId = "t_01")
+  prismaMock.ticket.findUnique.mockResolvedValue({ id: TICKET, tenantId: "t_01", status: "in_progress" });
+  prismaMock.ticket.findFirst.mockImplementation((...a) =>
+    prismaMock.ticket.findUnique(...a),
+  );
 });
 afterEach(() => unsubscribe.forEach((u) => u()));
 
@@ -115,7 +120,7 @@ describe("submitFeedbackAction → ticket_updated", () => {
   const form = () => makeFormData({ ticketId: TICKET, resolution: "resolved" });
 
   it("notifica quando o feedback é aceito", async () => {
-    prismaMock.ticket.findUnique.mockResolvedValue({ id: TICKET, status: "pending_feedback" });
+    prismaMock.ticket.findUnique.mockResolvedValue({ id: TICKET, tenantId: "t_01", status: "pending_feedback" });
     prismaMock.ticket.update.mockResolvedValue({ id: TICKET, status: "resolved" });
 
     const result = await submitFeedbackAction(initialState, form());
@@ -125,7 +130,7 @@ describe("submitFeedbackAction → ticket_updated", () => {
   });
 
   it("não notifica se o chamado não está aguardando feedback", async () => {
-    prismaMock.ticket.findUnique.mockResolvedValue({ id: TICKET, status: "in_progress" });
+    prismaMock.ticket.findUnique.mockResolvedValue({ id: TICKET, tenantId: "t_01", status: "in_progress" });
 
     const result = await submitFeedbackAction(initialState, form());
 
@@ -145,10 +150,10 @@ describe("submitFeedbackAction → ticket_updated", () => {
 
 describe("assignTicketAction → ticket_updated", () => {
   const form = () =>
-    makeFormData({ ticketId: TICKET, adminUserId: "u_01" });
+    makeFormData({ ticketId: TICKET });
 
   it("notifica quando o atendente assume o chamado", async () => {
-    prismaMock.ticket.findUnique.mockResolvedValue({ id: TICKET, status: "open" });
+    prismaMock.ticket.findUnique.mockResolvedValue({ id: TICKET, tenantId: "t_01", status: "open" });
     prismaMock.ticket.update.mockResolvedValue({ id: TICKET, status: "in_progress" });
 
     const result = await assignTicketAction(assignInitial, form());
@@ -159,7 +164,7 @@ describe("assignTicketAction → ticket_updated", () => {
   });
 
   it("não notifica se o chamado não está aberto", async () => {
-    prismaMock.ticket.findUnique.mockResolvedValue({ id: TICKET, status: "in_progress" });
+    prismaMock.ticket.findUnique.mockResolvedValue({ id: TICKET, tenantId: "t_01", status: "in_progress" });
 
     const result = await assignTicketAction(assignInitial, form());
 
@@ -176,7 +181,7 @@ describe("assignTicketAction → ticket_updated", () => {
 
 describe("disconnectTicketAction → thread_disconnected", () => {
   it("notifica quando o atendente encerra a conversa", async () => {
-    prismaMock.ticket.findUnique.mockResolvedValue({ id: TICKET, status: "in_progress" });
+    prismaMock.ticket.findUnique.mockResolvedValue({ id: TICKET, tenantId: "t_01", status: "in_progress" });
     prismaMock.ticket.update.mockResolvedValue({ id: TICKET, status: "pending_feedback" });
 
     const result = await disconnectTicketAction(
@@ -189,7 +194,7 @@ describe("disconnectTicketAction → thread_disconnected", () => {
   });
 
   it("não notifica se o chamado não está em andamento", async () => {
-    prismaMock.ticket.findUnique.mockResolvedValue({ id: TICKET, status: "open" });
+    prismaMock.ticket.findUnique.mockResolvedValue({ id: TICKET, tenantId: "t_01", status: "open" });
 
     const result = await disconnectTicketAction(
       assignInitial,

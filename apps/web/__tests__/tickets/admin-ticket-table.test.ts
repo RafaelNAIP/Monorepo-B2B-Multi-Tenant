@@ -42,7 +42,6 @@ const TICKETS = [
 const BASE_PROPS = {
   tickets: TICKETS,
   assignedNames: { u_01: "João" },
-  adminUserId: "u_admin",
   tenantSlug: "demo",
 };
 

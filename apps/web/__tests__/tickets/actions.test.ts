@@ -286,17 +286,14 @@ describe("assignTicketAction", () => {
   };
 
   it("atribui chamado aberto com sucesso", async () => {
-    prismaMock.ticket.findUnique.mockResolvedValue(openTicket);
+    prismaMock.ticket.findFirst.mockResolvedValue(openTicket);
     prismaMock.ticket.update.mockResolvedValue({
       ...openTicket,
       assignedTo: "u_01",
       status: "in_progress",
     });
 
-    const formData = makeFormData({
-      ticketId: "tkt_001",
-      adminUserId: "u_01",
-    });
+    const formData = makeFormData({ ticketId: "tkt_001" });
 
     const result = await assignTicketAction(assignInitialState, formData);
 
@@ -305,17 +302,14 @@ describe("assignTicketAction", () => {
   });
 
   it("chamado atribuído muda para in_progress via Prisma", async () => {
-    prismaMock.ticket.findUnique.mockResolvedValue(openTicket);
+    prismaMock.ticket.findFirst.mockResolvedValue(openTicket);
     prismaMock.ticket.update.mockResolvedValue({
       ...openTicket,
       assignedTo: "u_01",
       status: "in_progress",
     });
 
-    const formData = makeFormData({
-      ticketId: "tkt_001",
-      adminUserId: "u_01",
-    });
+    const formData = makeFormData({ ticketId: "tkt_001" });
 
     await assignTicketAction(assignInitialState, formData);
 
@@ -326,12 +320,9 @@ describe("assignTicketAction", () => {
   });
 
   it("retorna erro para chamado inexistente", async () => {
-    prismaMock.ticket.findUnique.mockResolvedValue(null);
+    prismaMock.ticket.findFirst.mockResolvedValue(null);
 
-    const formData = makeFormData({
-      ticketId: "tkt_999",
-      adminUserId: "u_01",
-    });
+    const formData = makeFormData({ ticketId: "tkt_999" });
 
     const result = await assignTicketAction(assignInitialState, formData);
 
@@ -341,12 +332,9 @@ describe("assignTicketAction", () => {
 
   it("retorna erro para chamado que não está aberto", async () => {
     const inProgressTicket = { ...openTicket, status: "in_progress", assignedTo: "u_01" };
-    prismaMock.ticket.findUnique.mockResolvedValue(inProgressTicket);
+    prismaMock.ticket.findFirst.mockResolvedValue(inProgressTicket);
 
-    const formData = makeFormData({
-      ticketId: "tkt_002",
-      adminUserId: "u_01",
-    });
+    const formData = makeFormData({ ticketId: "tkt_002" });
 
     const result = await assignTicketAction(assignInitialState, formData);
 
@@ -354,37 +342,12 @@ describe("assignTicketAction", () => {
     expect(result.error).toContain("não encontrado");
   });
 
-  it("retorna erro para ticketId inexistente", async () => {
-    const formData = makeFormData({
-      ticketId: "invalido",
-      adminUserId: "u_01",
-    });
+  it("retorna erro de validação quando o ticketId está vazio", async () => {
+    const formData = makeFormData({ ticketId: "" });
 
     const result = await assignTicketAction(assignInitialState, formData);
 
     expect(result.success).toBe(false);
-    expect(result.error).toContain("não encontrado");
-  });
-
-  it("retorna erro para adminUserId vazio", async () => {
-    const formData = makeFormData({
-      ticketId: "tkt_001",
-      adminUserId: "",
-    });
-
-    const result = await assignTicketAction(assignInitialState, formData);
-
-    expect(result.success).toBe(false);
-  });
-
-  it("não chama prisma.ticket.update quando validação falha", async () => {
-    const formData = makeFormData({
-      ticketId: "invalido",
-      adminUserId: "u_01",
-    });
-
-    await assignTicketAction(assignInitialState, formData);
-
     expect(prismaMock.ticket.update).not.toHaveBeenCalled();
   });
 });

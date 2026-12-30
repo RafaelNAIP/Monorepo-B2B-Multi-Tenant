@@ -518,50 +518,50 @@ describe("data layer de tickets", () => {
 
   describe("assignTicket", () => {
     it("atribui um chamado aberto ao admin e muda status para em andamento", async () => {
-      prismaMock.ticket.findUnique.mockResolvedValue(MOCK_TICKETS_T01[0]); // open
+      prismaMock.ticket.findFirst.mockResolvedValue(MOCK_TICKETS_T01[0]); // open
       prismaMock.ticket.update.mockResolvedValue({
         ...MOCK_TICKETS_T01[0],
         assignedTo: "u_01",
         status: "in_progress",
       });
 
-      const result = await assignTicket("tkt_001", "u_01");
+      const result = await assignTicket("tkt_001", "u_01", "t_01");
       expect(result).not.toBeNull();
       expect(result!.assignedTo).toBe("u_01");
       expect(result!.status).toBe("in_progress");
     });
 
     it("retorna null para chamado inexistente", async () => {
-      prismaMock.ticket.findUnique.mockResolvedValue(null);
+      prismaMock.ticket.findFirst.mockResolvedValue(null);
 
-      const result = await assignTicket("tkt_999", "u_01");
+      const result = await assignTicket("tkt_999", "u_01", "t_01");
       expect(result).toBeNull();
     });
 
     it("retorna null para chamado que não está aberto (in_progress)", async () => {
-      prismaMock.ticket.findUnique.mockResolvedValue(MOCK_TICKETS_T01[1]); // in_progress
+      prismaMock.ticket.findFirst.mockResolvedValue(MOCK_TICKETS_T01[1]); // in_progress
 
-      const result = await assignTicket("tkt_002", "u_01");
+      const result = await assignTicket("tkt_002", "u_01", "t_01");
       expect(result).toBeNull();
     });
 
     it("retorna null para chamado que não está aberto (resolved)", async () => {
-      prismaMock.ticket.findUnique.mockResolvedValue(MOCK_TICKETS_T01[3]); // resolved
+      prismaMock.ticket.findFirst.mockResolvedValue(MOCK_TICKETS_T01[3]); // resolved
 
-      const result = await assignTicket("tkt_004", "u_01");
+      const result = await assignTicket("tkt_004", "u_01", "t_01");
       expect(result).toBeNull();
     });
 
     it("permite atribuir chamados diferentes ao mesmo admin", async () => {
-      prismaMock.ticket.findUnique
+      prismaMock.ticket.findFirst
         .mockResolvedValueOnce(MOCK_TICKETS_T01[0])
         .mockResolvedValueOnce(MOCK_TICKETS_T01[2]);
       prismaMock.ticket.update
         .mockResolvedValueOnce({ ...MOCK_TICKETS_T01[0], assignedTo: "u_01", status: "in_progress" })
         .mockResolvedValueOnce({ ...MOCK_TICKETS_T01[2], assignedTo: "u_01", status: "in_progress" });
 
-      const r1 = await assignTicket("tkt_001", "u_01");
-      const r3 = await assignTicket("tkt_003", "u_01");
+      const r1 = await assignTicket("tkt_001", "u_01", "t_01");
+      const r3 = await assignTicket("tkt_003", "u_01", "t_01");
 
       expect(r1).not.toBeNull();
       expect(r3).not.toBeNull();

@@ -24,9 +24,33 @@ import {
 const initialState = { success: false, error: null, fieldErrors: {} };
 
 describe("Server Actions de mensagens", () => {
+  const ticketT01 = {
+    id: "tkt_001",
+    code: "tkt_001",
+    title: "Chamado do tenant da sessão",
+    requester: "Maria",
+    status: "in_progress",
+    priority: "high",
+    category: "suporte_tecnico",
+    description: "Desc",
+    tenantId: "t_01",
+    assignedTo: "u_01",
+    disconnectedAt: null,
+    feedbackDeadline: null,
+    relatedTicketId: null,
+    closedReason: null,
+    createdAt: new Date(),
+  };
+
   beforeEach(() => {
     resetPrismaMocks();
     resetAuthMocks();
+    // Por padrão o chamado é do tenant da sessão (admin autorizado)
+    prismaMock.ticket.findUnique.mockResolvedValue(ticketT01);
+    // submitTicketFeedback/assign usam findFirst (escopo por tenant)
+    prismaMock.ticket.findFirst.mockImplementation((...a: unknown[]) =>
+      (prismaMock.ticket.findUnique as (...x: unknown[]) => unknown)(...a),
+    );
   });
 
   // ─── sendMessageAction ─────────────────────────────────────────
@@ -290,6 +314,23 @@ describe("Server Actions de mensagens", () => {
 });
 
 describe("sendMessageAction — anexos", () => {
+  const ticketT01 = {
+    id: "tkt_001",
+    code: "tkt_001",
+    title: "Chamado",
+    requester: "Maria",
+    status: "in_progress",
+    priority: "high",
+    category: "suporte_tecnico",
+    description: "Desc",
+    tenantId: "t_01",
+    assignedTo: "u_01",
+    disconnectedAt: null,
+    feedbackDeadline: null,
+    relatedTicketId: null,
+    closedReason: null,
+    createdAt: new Date(),
+  };
   const baseFields = {
     ticketId: "tkt_001",
     content: "Segue o print do erro",
@@ -298,6 +339,7 @@ describe("sendMessageAction — anexos", () => {
   beforeEach(() => {
     resetPrismaMocks();
     resetAuthMocks();
+    prismaMock.ticket.findUnique.mockResolvedValue(ticketT01);
   });
 
   it("envia mensagem associando os anexos informados", async () => {

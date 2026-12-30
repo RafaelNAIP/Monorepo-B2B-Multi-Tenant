@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { tenantSlugSchema } from "@empresa/auth/schemas";
 
 import { getTenantBySlug } from "@/lib/tenants/data";
+import { themeToCssVars } from "@/lib/tenants/theme-vars";
 
 interface TenantLayoutProps {
   children: React.ReactNode;
@@ -30,12 +31,7 @@ export default async function TenantLayout({
 
   // CSS custom properties do tema do tenant
   const themeStyles = tenant
-    ? ({
-        "--tenant-primary": tenant.theme.primaryColor,
-        "--tenant-radius": `${tenant.theme.borderRadius}px`,
-        "--tenant-logo": `url(${tenant.theme.logoUrl})`,
-        "--color-primary": tenant.theme.primaryColor,
-      } as React.CSSProperties)
+    ? (themeToCssVars(tenant.theme) as React.CSSProperties)
     : {};
 
   return (

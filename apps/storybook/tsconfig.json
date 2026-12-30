@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "types": ["node", "vite/client"],
+    "paths": {
+      "@/lib/messages/actions": ["./mocks/message-actions.ts"],
+      "@/lib/tickets/actions": ["./mocks/ticket-actions.ts"],
+      "@/lib/tenants/actions": ["./mocks/tenant-actions.ts"],
+      "@empresa/auth/actions": ["./mocks/auth-actions.ts"],
+      "@/*": ["../web/*"],
+      "@empresa/ui": ["../../packages/ui/src"]
+    }
+  },
+  "include": [".storybook/**/*", "fixtures/**/*", "mocks/**/*", "stories/**/*"]
+}

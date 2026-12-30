@@ -68,6 +68,7 @@ This project tackles the challenge of building a B2B SaaS platform where multipl
 ```
 monorepo-empresa/
 ├── apps/
+│   ├── storybook/                    # Storybook with tenant switcher and a11y checks
 │   └── web/                          # Next.js 15 main app
 │       ├── app/
 │       │   └── (tenant)/
@@ -578,6 +579,17 @@ import { ticketStatusVariant, priorityVariant } from "@/lib/shared/badge-variant
 <Badge variant={priorityVariant("high")}>Alta</Badge>
 <Badge variant="success">Active</Badge>
 ```
+
+### Storybook
+
+`apps/storybook` renders the design system, the chat and the main screens with the real app components. Server Actions and Next.js modules are replaced by mocks, so no database is needed.
+
+```bash
+npm run storybook         # http://localhost:6006
+npm run build:storybook   # static build in apps/storybook/storybook-static
+```
+
+Use the **Tenant** toolbar menu to switch brands: Demo, Acme and Solar (a light color, the hard case for contrast). Themes go through `themeToCssVars`, the same function used by the tenant layout. The Accessibility panel lists WCAG 2.1 AA violations.
 
 ### Badge Architecture
 

@@ -7,6 +7,7 @@ import { Button, Input, Label } from "@empresa/ui";
 import type { TenantTheme } from "@/lib/tenants/types";
 import { updateThemeAction } from "@/lib/tenants/actions";
 import { INITIAL_ACTION_STATE } from "@/lib/shared/action-state";
+import { readableTextOn } from "@/lib/shared/contrast";
 
 interface ThemeEditorFormProps {
   tenantId: string;
@@ -48,7 +49,7 @@ export function ThemeEditorForm({
         {state.error && (
           <div
             role="alert"
-            className="rounded border border-[var(--color-destructive)]/20 bg-[var(--color-destructive)]/5 p-3 text-sm text-[var(--color-destructive)]"
+            className="rounded border border-[var(--color-destructive)] bg-[var(--color-destructive-muted)] p-3 text-sm text-[var(--color-destructive)]"
           >
             {state.error}
           </div>
@@ -101,6 +102,7 @@ export function ThemeEditorForm({
               value={previewColor}
               onChange={(e) => setPreviewColor(e.target.value)}
               className="w-32 font-mono text-sm"
+              aria-label="Código da cor primária"
               readOnly
               tabIndex={-1}
             />
@@ -132,7 +134,7 @@ export function ThemeEditorForm({
             step="1"
             defaultValue={currentTheme.borderRadius}
             onChange={(e) => setPreviewRadius(Number(e.target.value))}
-            className="w-full accent-[var(--color-primary)]"
+            className="w-full accent-[var(--color-primary-text)]"
             aria-describedby={
               state.fieldErrors?.borderRadius
                 ? "borderRadius-error"
@@ -200,9 +202,10 @@ export function ThemeEditorForm({
             {/* Simulação de botão com tema */}
             <button
               type="button"
-              className="px-4 py-2 text-sm font-medium text-white transition-colors"
+              className="px-4 py-2 text-sm font-medium transition-colors"
               style={{
                 backgroundColor: previewColor,
+                color: readableTextOn(previewColor),
                 borderRadius: `${previewRadius}px`,
               }}
             >

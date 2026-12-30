@@ -22,7 +22,6 @@ interface ChatProps {
 /** Mesma composição das telas de thread, sem o canal em tempo real. */
 function Chat({ tenantSlug, role, messages, ticket }: ChatProps) {
   const tenant = resolveTenant(tenantSlug);
-  const { primaryColor } = tenant.theme;
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -31,15 +30,14 @@ function Chat({ tenantSlug, role, messages, ticket }: ChatProps) {
         <AdminThreadActions
           ticket={ticket}
           tenantSlug={tenant.slug}
-          primaryColor={primaryColor}
           onDisconnect={() => {}}
           isDisconnecting={false}
           canDisconnect
         />
       )}
-      <MessageList messages={messages} currentRole={role} primaryColor={primaryColor} />
+      <MessageList messages={messages} currentRole={role} />
       {role === "client" && ticket.status === "pending_feedback" && (
-        <FeedbackCard ticket={ticket} tenantSlug={tenant.slug} primaryColor={primaryColor} />
+        <FeedbackCard ticket={ticket} tenantSlug={tenant.slug} />
       )}
       <MessageInput
         ticketId={ticket.id}
@@ -47,7 +45,6 @@ function Chat({ tenantSlug, role, messages, ticket }: ChatProps) {
         senderRole={role}
         senderName={role === "admin" ? "Carlos Lima" : "Ana Souza"}
         tenantSlug={tenant.slug}
-        primaryColor={primaryColor}
         disabled={ticket.status !== "in_progress"}
       />
     </div>

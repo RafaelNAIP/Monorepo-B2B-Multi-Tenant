@@ -5,6 +5,8 @@ export interface AuthActionState {
   redirectTo?: string;
 }
 
+export async function logoutAction(): Promise<void> {}
+
 export async function loginAction(
   _prev: AuthActionState,
   _formData: FormData,

@@ -9,6 +9,9 @@ vi.mock("@empresa/auth", () => ({
   requireSession: (...args: unknown[]) => mockRequireSession(...args),
 }));
 
+const revalidatePath = vi.fn();
+vi.mock("next/cache", () => ({ revalidatePath: (path: string) => revalidatePath(path) }));
+
 import { updateThemeAction } from "../../lib/tenants/actions";
 import { INITIAL_ACTION_STATE } from "../../lib/shared/action-state";
 
@@ -17,6 +20,7 @@ const initialState = INITIAL_ACTION_STATE;
 beforeEach(() => {
   resetPrismaMocks();
   resetAuthMocks();
+  revalidatePath.mockClear();
 });
 
 describe("updateThemeAction", () => {
@@ -48,6 +52,16 @@ describe("updateThemeAction", () => {
     expect(result.success).toBe(true);
     expect(result.error).toBeNull();
     expect(result.fieldErrors).toEqual({});
+  });
+
+  it("atualiza a tela após salvar, e não quando os dados são inválidos", async () => {
+    prismaMock.tenant.update.mockResolvedValue({ id: "t_01" });
+
+    await updateThemeAction(initialState, makeFormData({ ...validData, primaryColor: "verde" }));
+    expect(revalidatePath).not.toHaveBeenCalled();
+
+    await updateThemeAction(initialState, makeFormData(validData));
+    expect(revalidatePath).toHaveBeenCalledWith("/demo/admin/tema");
   });
 
   it("persiste as alterações via Prisma após sucesso", async () => {

@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { requireSession } from "@empresa/auth";
 import {
   validationErrorState,
@@ -47,6 +48,9 @@ export async function updateThemeAction(
       fieldErrors: {},
     };
   }
+
+  // Reenvia a tela atual já com o layout no tema novo
+  revalidatePath(`/${session.tenantSlug}/admin/tema`);
 
   return {
     success: true,

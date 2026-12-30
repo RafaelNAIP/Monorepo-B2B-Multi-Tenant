@@ -44,7 +44,7 @@ const TableRow = forwardRef<
   <tr
     ref={ref}
     className={cn(
-      "border-b border-[var(--color-border)] transition-colors hover:bg-[var(--color-muted)]/50",
+      "border-b border-[var(--color-border)] transition-colors hover:bg-[var(--color-canvas)]",
       className
     )}
     {...props}

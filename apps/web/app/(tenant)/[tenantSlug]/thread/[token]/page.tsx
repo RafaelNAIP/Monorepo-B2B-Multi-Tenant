@@ -60,7 +60,6 @@ export default async function ClientThreadPage({ params }: ThreadPageProps) {
       <ClientThreadView
         ticket={ticket}
         messages={messages}
-        tenant={tenant}
         tenantSlug={tenantSlug}
         clientName={access.clientName}
         threadToken={token}

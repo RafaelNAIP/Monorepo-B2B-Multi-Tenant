@@ -39,7 +39,18 @@ function buildMessage(
 export const MESSAGES: Message[] = [
   buildMessage("m1", "client", "Oi! Não consigo emitir a nota fiscal deste mês.", 2),
   buildMessage("m2", "admin", "Oi, Ana! Qual mensagem aparece na tela?", 4),
-  buildMessage("m3", "client", "“Certificado inválido”. Já tentei sair e entrar de novo.", 6),
+  {
+    ...buildMessage("m3", "client", "“Certificado inválido”. Já tentei sair e entrar de novo.", 6),
+    attachments: [
+      {
+        id: "a1",
+        fileName: "erro-nota.pdf",
+        fileKey: "tenant-demo/ticket-1/erro.pdf",
+        fileSize: 84_000,
+        mimeType: "application/pdf",
+      },
+    ],
+  },
   buildMessage(
     "m4",
     "admin",

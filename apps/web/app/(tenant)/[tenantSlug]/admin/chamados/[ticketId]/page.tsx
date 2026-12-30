@@ -124,7 +124,6 @@ export default async function AdminTicketDetailPage({
       <AdminThreadView
         ticket={ticket}
         messages={messages}
-        tenant={tenant}
         tenantSlug={tenantSlug}
         adminName={adminName}
         existingToken={threadAccess?.token}

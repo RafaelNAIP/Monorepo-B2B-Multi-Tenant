@@ -4,7 +4,6 @@ import { useActionState, startTransition, useMemo } from "react";
 
 import type { Ticket } from "@/lib/tickets/types";
 import type { Message } from "@/lib/messages/types";
-import type { Tenant } from "@/lib/tenants/types";
 import {
   disconnectTicketAction,
   type AssignTicketActionState,
@@ -18,7 +17,6 @@ import { MessageInput } from "@/components/thread/message-input";
 interface AdminThreadViewProps {
   ticket: Ticket;
   messages: Message[];
-  tenant: Tenant;
   tenantSlug: string;
   adminName: string;
   existingToken?: string;
@@ -37,7 +35,6 @@ const initialState: AssignTicketActionState = {
 export function AdminThreadView({
   ticket: initialTicket,
   messages: initialMessages,
-  tenant,
   tenantSlug,
   adminName,
   existingToken,
@@ -84,13 +81,12 @@ export function AdminThreadView({
   }
 
   return (
-    <div className="flex h-[calc(100vh-12rem)] flex-col rounded-lg border border-[var(--color-border)]">
+    <div className="flex h-[calc(100vh-12rem)] flex-col overflow-hidden rounded-lg border border-[var(--color-border)] bg-[var(--color-background)]">
       {/* Ações do admin */}
       <AdminThreadActions
         ticket={liveTicket}
         tenantSlug={tenantSlug}
         existingToken={existingToken}
-        primaryColor={tenant.theme.primaryColor}
         onDisconnect={handleDisconnect}
         isDisconnecting={isDisconnecting}
         canDisconnect={canDisconnect}
@@ -108,7 +104,6 @@ export function AdminThreadView({
       <MessageList
         messages={liveMessages}
         currentRole="admin"
-        primaryColor={tenant.theme.primaryColor}
       />
 
       {/* Input de mensagem */}
@@ -118,7 +113,6 @@ export function AdminThreadView({
         senderRole="admin"
         senderName={adminName}
         tenantSlug={tenantSlug}
-        primaryColor={tenant.theme.primaryColor}
         disabled={!canSendMessages}
       />
     </div>

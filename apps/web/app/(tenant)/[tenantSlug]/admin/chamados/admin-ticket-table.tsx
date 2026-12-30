@@ -6,6 +6,7 @@ import Link from "next/link";
 import {
   Badge,
   Button,
+  buttonVariants,
   Input,
   Table,
   TableBody,
@@ -77,7 +78,7 @@ export function AdminTicketTable({
       {assignState.error && (
         <div
           role="alert"
-          className="rounded border border-[var(--color-destructive)]/20 bg-[var(--color-destructive)]/5 p-3 text-sm text-[var(--color-destructive)]"
+          className="rounded border border-[var(--color-destructive)] bg-[var(--color-destructive-muted)] p-3 text-sm text-[var(--color-destructive)]"
         >
           {assignState.error}
         </div>
@@ -106,13 +107,13 @@ export function AdminTicketTable({
 
       {/* ── Tabela ── */}
       {tickets.length === 0 ? (
-        <div className="rounded-lg border border-[var(--color-border)] p-8 text-center text-[var(--color-muted-foreground)]">
+        <div className="rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] p-8 text-center text-[var(--color-muted-foreground)]">
           {hasFilters
             ? "Nenhum chamado encontrado com os filtros aplicados."
             : "Nenhum chamado encontrado para esta empresa."}
         </div>
       ) : (
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] shadow-card">
           <Table>
             <TableHeader>
               <TableRow>
@@ -187,7 +188,7 @@ export function AdminTicketTable({
                       ) : null}
                       <Link
                         href={`/${tenantSlug}/admin/chamados/${ticket.id}`}
-                        className="inline-flex h-8 items-center rounded-md bg-[var(--color-primary,#2563eb)] px-3 text-xs font-medium text-white transition-colors hover:opacity-90"
+                        className={buttonVariants({ variant: "secondary", size: "sm" })}
                       >
                         Ver
                       </Link>

@@ -6,7 +6,6 @@ import { ChatBubble } from "./chat-bubble";
 interface MessageListProps {
   messages: Message[];
   currentRole: SenderRole;
-  primaryColor?: string;
   threadToken?: string;
 }
 
@@ -17,7 +16,6 @@ interface MessageListProps {
 export function MessageList({
   messages,
   currentRole,
-  primaryColor,
   threadToken,
 }: MessageListProps) {
   if (messages.length === 0) {
@@ -37,7 +35,6 @@ export function MessageList({
           key={msg.id}
           message={msg}
           isOwnMessage={msg.senderRole === currentRole}
-          primaryColor={primaryColor}
           threadToken={threadToken}
         />
       ))}

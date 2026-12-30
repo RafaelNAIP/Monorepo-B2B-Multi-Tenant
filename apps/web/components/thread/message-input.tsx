@@ -5,7 +5,6 @@ import { useActionState, useRef, useEffect, useState } from "react";
 import { FileUploader } from "@/components/shared/file-uploader";
 import { sendMessageAction, type MessageActionState } from "@/lib/messages/actions";
 import { INITIAL_ACTION_STATE } from "@/lib/shared/action-state";
-import { DEFAULT_PRIMARY_COLOR } from "@/lib/tenants/constants";
 
 interface MessageInputProps {
   ticketId: string;
@@ -13,7 +12,6 @@ interface MessageInputProps {
   senderRole: "admin" | "client";
   senderName: string;
   tenantSlug: string;
-  primaryColor?: string;
   disabled?: boolean;
   /** Token da thread pública (cliente sem sessão) */
   threadToken?: string;
@@ -31,7 +29,6 @@ export function MessageInput({
   senderRole,
   senderName,
   tenantSlug,
-  primaryColor = DEFAULT_PRIMARY_COLOR,
   disabled = false,
   threadToken,
 }: MessageInputProps) {
@@ -105,8 +102,7 @@ export function MessageInput({
           <button
             type="submit"
             disabled={disabled || isPending || uploading}
-            className="shrink-0 rounded-lg px-4 py-2 text-sm font-medium text-white transition-colors disabled:cursor-not-allowed disabled:opacity-50"
-            style={{ backgroundColor: primaryColor }}
+            className="shrink-0 rounded-lg px-4 py-2 text-sm font-medium bg-[var(--color-primary)] text-[var(--color-primary-foreground)] transition-colors hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isPending ? "..." : "Enviar"}
           </button>

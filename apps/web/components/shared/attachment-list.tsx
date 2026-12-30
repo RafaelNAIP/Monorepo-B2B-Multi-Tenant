@@ -31,10 +31,10 @@ export function AttachmentList({ attachments, threadToken }: AttachmentListProps
                 href={href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-md bg-black/10 px-2 py-1 text-xs underline"
+                className="inline-flex items-center gap-2 rounded-md border border-current px-2 py-1 text-xs underline"
               >
                 <span>{attachment.fileName}</span>
-                <span className="opacity-70">{formatFileSize(attachment.fileSize)}</span>
+                <span>{formatFileSize(attachment.fileSize)}</span>
               </a>
             )}
           </li>

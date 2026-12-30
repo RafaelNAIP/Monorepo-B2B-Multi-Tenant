@@ -224,8 +224,8 @@ export function ImageUploadModal({
           data-testid="drop-zone"
           className={`flex min-h-[120px] cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed p-6 text-center transition-colors ${
             dragOver
-              ? "border-[var(--color-primary)] bg-[var(--color-primary)]/5"
-              : "border-[var(--color-border)] hover:border-[var(--color-primary)]/50"
+              ? "border-[var(--color-primary)] bg-[var(--color-primary-muted)]"
+              : "border-[var(--color-border)] hover:border-[var(--color-primary)]"
           } ${atLimit || uploading ? "pointer-events-none opacity-50" : ""}`}
           onClick={() => !atLimit && !uploading && inputRef.current?.click()}
           role="button"

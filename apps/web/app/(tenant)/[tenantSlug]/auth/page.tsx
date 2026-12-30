@@ -1,4 +1,6 @@
-import { LoginForm } from "./login-form";
+import { getTenantBySlug } from "@/lib/tenants/data";
+
+import { LoginCard } from "./login-card";
 
 interface AuthPageProps {
   params: Promise<{ tenantSlug: string }>;
@@ -10,21 +12,13 @@ interface AuthPageProps {
  */
 export default async function AuthPage({ params }: AuthPageProps) {
   const { tenantSlug } = await params;
+  const tenant = await getTenantBySlug(tenantSlug);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[var(--color-muted)]">
-      <div className="w-full max-w-md rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] p-8 shadow-sm">
-        <div className="mb-6 text-center">
-          <h1 className="text-2xl font-bold text-[var(--color-foreground)]">
-            Entrar
-          </h1>
-          <p className="mt-1 text-sm text-[var(--color-muted-foreground)]">
-            Acesse o painel do tenant <strong>{tenantSlug}</strong>
-          </p>
-        </div>
-
-        <LoginForm tenantSlug={tenantSlug} />
-      </div>
-    </div>
+    <LoginCard
+      tenantSlug={tenantSlug}
+      companyName={tenant?.name ?? tenantSlug}
+      logoUrl={tenant?.theme.logoUrl ?? ""}
+    />
   );
 }

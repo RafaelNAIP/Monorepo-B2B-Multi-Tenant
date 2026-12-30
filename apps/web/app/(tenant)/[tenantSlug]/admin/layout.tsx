@@ -1,11 +1,10 @@
 import { redirect } from "next/navigation";
-import Link from "next/link";
 
 import { getSession } from "@empresa/auth";
-import { Button } from "@empresa/ui";
-import { logoutAction } from "@empresa/auth/actions";
 
-import { AdminNav } from "./admin-nav";
+import { getTenantById } from "@/lib/tenants/data";
+
+import { AdminHeader } from "./admin-header";
 
 interface AdminLayoutProps {
   children: React.ReactNode;
@@ -38,34 +37,17 @@ export default async function AdminLayout({
     redirect(`/${tenantSlug}/dashboard`);
   }
 
-  return (
-    <div className="min-h-screen">
-      {/* ── Barra de navegação ── */}
-      <header className="border-b border-[var(--color-border)] bg-[var(--color-background)]">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-8 py-4">
-          <div className="flex items-center gap-6">
-            <Link
-              href={`/${tenantSlug}/admin`}
-              className="text-lg font-bold text-[var(--color-foreground)]"
-            >
-              Painel Admin
-            </Link>
-            <AdminNav tenantSlug={tenantSlug} />
-          </div>
+  const tenant = await getTenantById(session.tenantId);
 
-          <div className="flex items-center gap-3">
-            <p className="text-sm text-[var(--color-muted-foreground)]">
-              {session.name} &middot;{" "}
-              <span className="capitalize">{session.role}</span>
-            </p>
-            <form action={logoutAction}>
-              <Button variant="secondary" size="sm" type="submit">
-                Sair
-              </Button>
-            </form>
-          </div>
-        </div>
-      </header>
+  return (
+    <div className="min-h-screen bg-[var(--color-canvas)]">
+      <AdminHeader
+        tenantSlug={tenantSlug}
+        companyName={tenant?.name ?? tenantSlug}
+        logoUrl={tenant?.theme.logoUrl ?? ""}
+        userName={session.name}
+        userRole={session.role}
+      />
 
       {/* ── Conteúdo ── */}
       <main className="mx-auto max-w-6xl p-8">{children}</main>

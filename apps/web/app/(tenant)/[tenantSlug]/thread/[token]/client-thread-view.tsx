@@ -2,7 +2,6 @@
 
 import type { Ticket } from "@/lib/tickets/types";
 import type { Message } from "@/lib/messages/types";
-import type { Tenant } from "@/lib/tenants/types";
 
 import { useThreadSSE } from "@/hooks/use-thread-sse";
 import { MessageList } from "@/components/thread/message-list";
@@ -12,7 +11,6 @@ import { FeedbackCard } from "@/components/thread/feedback-card";
 interface ClientThreadViewProps {
   ticket: Ticket;
   messages: Message[];
-  tenant: Tenant;
   tenantSlug: string;
   clientName: string;
   /** Token da thread pública, usado para enviar e baixar anexos sem sessão */
@@ -26,7 +24,6 @@ interface ClientThreadViewProps {
 export function ClientThreadView({
   ticket: initialTicket,
   messages: initialMessages,
-  tenant,
   tenantSlug,
   clientName,
   threadToken,
@@ -50,7 +47,6 @@ export function ClientThreadView({
         <MessageList
           messages={liveMessages}
           currentRole="client"
-          primaryColor={tenant.theme.primaryColor}
           threadToken={threadToken}
         />
       </div>
@@ -60,7 +56,6 @@ export function ClientThreadView({
         <FeedbackCard
           ticket={liveTicket}
           tenantSlug={tenantSlug}
-          primaryColor={tenant.theme.primaryColor}
           threadToken={threadToken}
         />
       )}
@@ -87,7 +82,6 @@ export function ClientThreadView({
         senderRole="client"
         senderName={clientName}
         tenantSlug={tenantSlug}
-        primaryColor={tenant.theme.primaryColor}
         disabled={!isActive}
         threadToken={threadToken}
       />

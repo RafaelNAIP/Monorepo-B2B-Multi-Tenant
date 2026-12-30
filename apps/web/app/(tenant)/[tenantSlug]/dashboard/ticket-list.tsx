@@ -60,42 +60,44 @@ export function TicketList({ tickets, initialStatus, initialSearch }: TicketList
 
       {/* ── Ticket table ── */}
       {tickets.length === 0 ? (
-        <div className="rounded-lg border border-[var(--color-border)] p-8 text-center text-[var(--color-muted-foreground)]">
+        <div className="rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] p-8 text-center text-[var(--color-muted-foreground)]">
           Nenhum chamado encontrado.
         </div>
       ) : (
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className="w-20">ID</TableHead>
-              <TableHead>Título</TableHead>
-              <TableHead>Solicitante</TableHead>
-              <TableHead className="w-32">Status</TableHead>
-              <TableHead className="w-28">Prioridade</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {tickets.map((ticket) => (
-              <TableRow key={ticket.id}>
-                <TableCell className="font-mono text-xs text-[var(--color-muted-foreground)]">
-                  {ticket.id}
-                </TableCell>
-                <TableCell className="font-medium">{ticket.title}</TableCell>
-                <TableCell>{ticket.requester}</TableCell>
-                <TableCell>
-                  <Badge variant={ticketStatusVariant(ticket.status)}>
-                    {TICKET_STATUS[ticket.status]}
-                  </Badge>
-                </TableCell>
-                <TableCell>
-                  <Badge variant={priorityVariant(ticket.priority)}>
-                    {TICKET_PRIORITY[ticket.priority]}
-                  </Badge>
-                </TableCell>
+        <div className="overflow-x-auto rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] shadow-card">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="w-20">ID</TableHead>
+                <TableHead>Título</TableHead>
+                <TableHead>Solicitante</TableHead>
+                <TableHead className="w-32">Status</TableHead>
+                <TableHead className="w-28">Prioridade</TableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHeader>
+            <TableBody>
+              {tickets.map((ticket) => (
+                <TableRow key={ticket.id}>
+                  <TableCell className="font-mono text-xs text-[var(--color-muted-foreground)]">
+                    {ticket.id}
+                  </TableCell>
+                  <TableCell className="font-medium">{ticket.title}</TableCell>
+                  <TableCell>{ticket.requester}</TableCell>
+                  <TableCell>
+                    <Badge variant={ticketStatusVariant(ticket.status)}>
+                      {TICKET_STATUS[ticket.status]}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant={priorityVariant(ticket.priority)}>
+                      {TICKET_PRIORITY[ticket.priority]}
+                    </Badge>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
       )}
     </div>
   );

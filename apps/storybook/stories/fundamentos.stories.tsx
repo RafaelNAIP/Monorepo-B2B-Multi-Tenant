@@ -3,6 +3,10 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 const COLORS = [
   "--color-primary",
   "--color-primary-foreground",
+  "--color-primary-hover",
+  "--color-primary-text",
+  "--color-primary-muted",
+  "--color-canvas",
   "--color-background",
   "--color-foreground",
   "--color-muted",
@@ -12,7 +16,7 @@ const COLORS = [
   "--color-destructive",
 ];
 
-/** Tokens que existem hoje. Troque o tenant na barra: só a cor primária muda. */
+/** Troque o tenant na barra: tudo que começa com --color-primary é derivado da marca. */
 const meta: Meta = { title: "Fundamentos/Tokens" };
 
 export default meta;

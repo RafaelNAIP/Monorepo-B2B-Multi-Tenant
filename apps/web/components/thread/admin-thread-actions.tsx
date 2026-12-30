@@ -7,14 +7,12 @@ import {
   type MessageActionState,
 } from "@/lib/messages/actions";
 import { INITIAL_ACTION_STATE } from "@/lib/shared/action-state";
-import { DEFAULT_PRIMARY_COLOR } from "@/lib/tenants/constants";
 import type { Ticket } from "@/lib/tickets/types";
 
 interface AdminThreadActionsProps {
   ticket: Ticket;
   tenantSlug: string;
   existingToken?: string;
-  primaryColor?: string;
   onDisconnect: () => void;
   isDisconnecting: boolean;
   /** false enquanto o cliente não se conectar e não houver 3 min de inatividade */
@@ -30,7 +28,6 @@ export function AdminThreadActions({
   ticket,
   tenantSlug,
   existingToken,
-  primaryColor = DEFAULT_PRIMARY_COLOR,
   onDisconnect,
   isDisconnecting,
   canDisconnect,
@@ -146,8 +143,7 @@ export function AdminThreadActions({
             <button
               type="submit"
               disabled={isGenerating}
-              className="rounded-md px-3 py-1.5 text-xs font-medium text-white transition-colors disabled:opacity-50"
-              style={{ backgroundColor: primaryColor }}
+              className="rounded-md px-3 py-1.5 text-xs font-medium bg-[var(--color-primary)] text-[var(--color-primary-foreground)] transition-colors hover:bg-[var(--color-primary-hover)] disabled:opacity-50"
             >
               {isGenerating ? "Gerando..." : "Gerar link"}
             </button>

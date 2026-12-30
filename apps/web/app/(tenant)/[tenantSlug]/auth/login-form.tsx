@@ -41,7 +41,7 @@ export function LoginForm({ tenantSlug }: LoginFormProps) {
       {state.error && !state.fieldErrors && (
         <div
           role="alert"
-          className="rounded border border-[var(--color-destructive)]/20 bg-[var(--color-destructive)]/5 p-3 text-sm text-[var(--color-destructive)]"
+          className="rounded border border-[var(--color-destructive)] bg-[var(--color-destructive-muted)] p-3 text-sm text-[var(--color-destructive)]"
         >
           {state.error}
         </div>
@@ -55,14 +55,14 @@ export function LoginForm({ tenantSlug }: LoginFormProps) {
             ([value, label]) => (
               <label
                 key={value}
-                className="flex cursor-pointer items-center gap-2 rounded-lg border border-[var(--color-border)] p-3 transition-colors has-[:checked]:border-[var(--color-primary)] has-[:checked]:bg-[var(--color-primary)]/5"
+                className="flex cursor-pointer items-center gap-2 rounded-lg border border-[var(--color-border)] p-3 transition-colors has-[:checked]:border-[var(--color-primary-text)] has-[:checked]:bg-[var(--color-primary-muted)]"
               >
                 <input
                   type="radio"
                   name="role"
                   value={value}
                   defaultChecked={value === "client"}
-                  className="accent-[var(--color-primary)]"
+                  className="accent-[var(--color-primary-text)]"
                 />
                 <span className="text-sm font-medium">{label}</span>
               </label>

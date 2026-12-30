@@ -4,13 +4,11 @@ import { useActionState } from "react";
 
 import { submitFeedbackAction, type MessageActionState } from "@/lib/messages/actions";
 import { INITIAL_ACTION_STATE } from "@/lib/shared/action-state";
-import { DEFAULT_PRIMARY_COLOR } from "@/lib/tenants/constants";
 import type { Ticket } from "@/lib/tickets/types";
 
 interface FeedbackCardProps {
   ticket: Ticket;
   tenantSlug: string;
-  primaryColor?: string;
   /** Token da thread pública — necessário para autenticar o feedback de clientes anônimos */
   threadToken?: string;
 }
@@ -24,7 +22,6 @@ const initialState: MessageActionState = INITIAL_ACTION_STATE;
 export function FeedbackCard({
   ticket,
   tenantSlug,
-  primaryColor = DEFAULT_PRIMARY_COLOR,
   threadToken,
 }: FeedbackCardProps) {
   const [state, formAction, isPending] = useActionState(
@@ -82,8 +79,7 @@ export function FeedbackCard({
           <button
             type="submit"
             disabled={isPending}
-            className="rounded-lg px-5 py-2 text-sm font-medium text-white transition-colors disabled:opacity-50"
-            style={{ backgroundColor: primaryColor }}
+            className="rounded-lg px-5 py-2 text-sm font-medium bg-[var(--color-primary)] text-[var(--color-primary-foreground)] transition-colors hover:bg-[var(--color-primary-hover)] disabled:opacity-50"
           >
             {isPending ? "..." : "Sim, resolvido"}
           </button>

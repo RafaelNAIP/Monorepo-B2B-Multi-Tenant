@@ -52,7 +52,7 @@ export function AdminNav({ tenantSlug }: AdminNavProps) {
             className={cn(
               "rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
               active
-                ? "bg-[var(--color-primary,#2563eb)] text-white"
+                ? "bg-[var(--color-primary)] text-[var(--color-primary-foreground)]"
                 : "text-[var(--color-muted-foreground)] hover:bg-[var(--color-muted)] hover:text-[var(--color-foreground)]"
             )}
             aria-current={active ? "page" : undefined}

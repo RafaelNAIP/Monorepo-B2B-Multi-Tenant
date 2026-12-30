@@ -1,11 +1,17 @@
+import { readableTextOn } from "@/lib/shared/contrast";
 import type { Tenant } from "@/lib/tenants/types";
 
 const logo = (text: string, color: string) =>
   `data:image/svg+xml,${encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="40"><rect width="120" height="40" fill="${color}"/><text x="60" y="26" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#0f172a">${text}</text></svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="40"><rect width="120" height="40" fill="${color}"/><text x="60" y="26" text-anchor="middle" font-family="sans-serif" font-size="16" fill="${readableTextOn(color)}">${text}</text></svg>`,
   )}`;
 
-function buildTenant(slug: string, name: string, primaryColor: string, borderRadius: number): Tenant {
+function buildTenant(
+  slug: string,
+  name: string,
+  primaryColor: string,
+  borderRadius: number,
+): Tenant {
   return {
     id: `tenant-${slug}`,
     slug,

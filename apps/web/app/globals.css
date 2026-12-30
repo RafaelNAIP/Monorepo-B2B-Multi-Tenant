@@ -4,18 +4,24 @@
 
 :root {
   /* ── Design tokens padrão ── */
-  --color-background: #ffffff;
+  --color-canvas: #f8fafc; /* fundo da página */
+  --color-background: #ffffff; /* cards, campos e barras */
   --color-foreground: #0f172a;
   --color-muted: #f1f5f9;
-  --color-muted-foreground: #64748b;
+  --color-muted-foreground: #475569;
   --color-border: #e2e8f0;
   --color-ring: #3b82f6;
-  --color-primary: #2563eb;
-  --color-primary-foreground: #ffffff;
   --color-destructive: #dc2626;
+  --color-destructive-hover: #b91c1c;
+  --color-destructive-muted: #fef2f2;
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.06), 0 1px 3px rgb(15 23 42 / 0.08);
 
-  /* ── Tenant-overridable ── */
-  --tenant-primary: var(--color-primary);
+  /* ── Sobrescritos por tenant (lib/tenants/theme-vars.ts) ── */
+  --color-primary: #2563eb;
+  --color-primary-foreground: #ffffff; /* texto sobre a marca */
+  --color-primary-hover: #2157cf;
+  --color-primary-text: #2563eb; /* marca usada como texto */
+  --color-primary-muted: #edf2fd;
   --tenant-radius: 8px;
 }
 
